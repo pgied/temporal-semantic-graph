@@ -34,20 +34,6 @@
       "windows": {
         "python": "${workspaceFolder}\\.venv\\Scripts\\python.exe"
       }
-    },
-    {
-      "name": "Visualize Graph",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "src.visualize",
-      "args": [],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
-      "env": {},
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "windows": {
-        "python": "${workspaceFolder}\\.venv\\Scripts\\python.exe"
-      }
     }
   ]
 }

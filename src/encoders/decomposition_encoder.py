@@ -1,9 +1,6 @@
-
 import shutil
-from pathlib import Path
 
 from omegaconf import DictConfig, OmegaConf
-import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 from sentence_transformers import SentenceTransformer
@@ -12,27 +9,25 @@ from tqdm import tqdm
 
 from src.data.loader import load_decompositions_df, to_created_at_day
 from src.utils import device_manager
+from src.utils.paths import resolve_path
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-DATA_DIR_RAW = DATA_DIR / "raw"
-TWEETS_FILE = "sampled_tweets_senate_115-117.jsonl"
-DECOMPOSITIONS_FILE = "gpt3.5_tweets_to_gen_all.jsonl"
-EMBEDDINGS_DIR = DATA_DIR / "embeddings" / "decomposition"
 
 def encode_documents(full_cfg: DictConfig):
     device = device_manager.get_device()
-    
+
     model_id = OmegaConf.select(full_cfg.encoder, "model_id")
     batch_size = OmegaConf.select(full_cfg.encoder, "batch_size")
     text_column = OmegaConf.select(full_cfg.encoder, "text_column")
     created_at_column = OmegaConf.select(full_cfg.encoder, "created_at_column")
     partition_cols = OmegaConf.select(full_cfg.encoder, "partition_cols")
+    output_dir = resolve_path(full_cfg.encoder.output_path)
 
     # load data
-    df = load_decompositions_df(DATA_DIR_RAW / TWEETS_FILE, DATA_DIR_RAW / DECOMPOSITIONS_FILE)
+    df = load_decompositions_df(resolve_path(full_cfg.data.tweets_path),
+                                resolve_path(full_cfg.data.decompositions_path))
     # Same day definition as in the annotations: US Eastern time, not UTC (see loader).
     df[partition_cols] = to_created_at_day(df[created_at_column])
-    
+
     # Compose SentenceTransformer
     model = SentenceTransformer(
         model_id,
@@ -44,23 +39,18 @@ def encode_documents(full_cfg: DictConfig):
         tokenizer_kwargs={"padding_side": "left"},
         device=device,
     )
-    
-    meta_data_columns = list(df.columns.values)
 
-    # Start from an empty output folder: write_to_dataset adds new files next to existing ones,
-    # so files from an earlier run would stay and every tweet would be stored twice.
-    if EMBEDDINGS_DIR.exists():
-        shutil.rmtree(EMBEDDINGS_DIR)
+    # Remove the partitions of an earlier run: write_to_dataset adds new files next to existing
+    # ones, so every tweet would be stored twice. Other files in output_dir are kept.
+    for old_partition in output_dir.glob(f"{partition_cols[0]}=*"):
+        shutil.rmtree(old_partition)
 
-    for i in tqdm(range(0, len(df), batch_size)):
-        batch_df = df[i: i + batch_size]
+    for start in tqdm(range(0, len(df), batch_size)):
+        batch_df = df.iloc[start: start + batch_size]
 
-        text_list = []
-        for row in batch_df[text_column].tolist():
-            concatenated_text = " ".join(item.strip() for item in row if item.strip())
-            text_list.append(concatenated_text)
-        
-        # encode only the filtered narratives
+        text_list = [" ".join(item.strip() for item in row if item.strip())
+                     for row in batch_df[text_column]]
+
         vecs = model.encode(
             text_list,
             normalize_embeddings=True,
@@ -70,15 +60,10 @@ def encode_documents(full_cfg: DictConfig):
             device=device,
         )
 
-        _data = {}
-        for meta_col in meta_data_columns:
-            _data[meta_col] = [doc[meta_col] for _, doc in batch_df.iterrows()]
+        table = pa.Table.from_pandas(batch_df.assign(embedding=[vec.tolist() for vec in vecs]),
+                                     preserve_index=False)
 
-        _data['embedding'] = [vec.tolist() for vec in vecs]
-
-        df_embedding_batch = pd.DataFrame(_data)
-
-        table = pa.Table.from_pandas(df_embedding_batch)
-
-        pq.write_to_dataset(table, root_path=EMBEDDINGS_DIR, partition_cols=partition_cols)
-
+        # Numbered file names keep the rows of each day in input order when the dataset is read
+        # back (the default names are random), so the mapper sees the same order on every run.
+        pq.write_to_dataset(table, root_path=output_dir, partition_cols=partition_cols,
+                            basename_template=f"batch-{start // batch_size:05d}-{{i}}.parquet")

@@ -1,0 +1,4 @@
+# Raw dataset files. They are not part of this repository, see README.md, section "Dataset".
+# Relative paths are taken from the project root.
+tweets_path: data/raw/sampled_tweets_senate_115-117.jsonl
+decompositions_path: data/raw/gpt3.5_tweets_to_gen_all.jsonl
