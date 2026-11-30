@@ -7,6 +7,9 @@ Mark Cieliebak¹, Gerold Schneider³, and Jan Milan Deriu¹. <!-- TODO: venue an
 ² NLP & IR Group, Universidad Nacional de Educación a Distancia (UNED), Madrid, Spain\
 ³ Department of Computational Linguistics, University of Zurich, Switzerland
 
+Explore the graph and our annotations in the **[interactive demo](TODO)**, described under
+[Demo](#demo). <!-- TODO: link to the demo -->
+
 The pipeline turns a collection of time-stamped documents into a graph that shows how
 topics develop over time. We apply it to 39,284 tweets by US senators from June 2017 to
 January 2023 (115th–117th Congress), which we also annotated (see [Annotations](#annotations)).
@@ -16,12 +19,18 @@ Better Text Representations_ (Hoyle et al., 2023), whose authors also used GPT-3
 generate **decompositions** of every tweet: short statements that spell out what it says
 and implies. For example, the tweet
 
-> While severe weather remains a threat over the next couple of days, it's imperative that you're prepared.
+> While severe weather remains a threat over the next couple of days, it's imperative that you're prepared. More info
 
-is decomposed into "Severe weather is predicted in the coming days", "Preparing for severe
-weather is necessary", "Being prepared can reduce damage caused by severe weather" and two
-more statements. Tweets and decompositions are not part of this repository; download them
-from the authors' repository as described in [Dataset](#dataset).
+is decomposed into five statements:
+
+- Severe weather is predicted in the coming days
+- Preparing for severe weather is necessary
+- People should take necessary precautions before severe weather hits
+- Staying informed about the weather is important
+- Being prepared can reduce damage caused by severe weather
+
+Tweets and decompositions are not part of this repository; download them from the authors'
+repository as described in [Dataset](#dataset).
 
 With the data in place, the pipeline has two stages, each a separate command:
 
@@ -37,23 +46,6 @@ tweets + decompositions ──encode──▶ embeddings ──map──▶ temp
    embeddings). Each cluster becomes a node, and clusters that share tweets are connected.
    The graph is written twice: nodes and edges only, and extended with the time window,
    tweets and topics of every node.
-
-## Demo
-
-The graph can be explored in an interactive web app, without installing anything:
-**[open the demo](DEMO_URL)**. <!-- TODO: replace DEMO_URL with the link to the demo -->
-The app shows the graph built with this code from the senator tweets, together with our
-annotations.
-
-- **Timeline:** every connected component of the graph, which the app calls a topic, is a
-  band from where it arises to where it ends. Play the timeline forward, or search the
-  topics by keyword.
-- **Colors:** nodes are colored by the party balance of their tweets, or by the share of
-  tweets with an annotation you choose: a setting, a character, a moral foundation, a
-  senator or a senator community.
-- **Side panel:** click a topic or a node to see its activity over time, party split,
-  senator communities, annotations, senators and tweets.
-- **Links:** the address holds the current view and selection, so any view can be shared.
 
 ## Setup
 
@@ -323,6 +315,23 @@ temporal-semantic-graph/
 ├── pyproject.toml
 └── uv.lock
 ```
+
+## Demo
+
+The graph can be explored in an interactive web app:
+**[open the demo](TODO)**. <!-- TODO: link to the demo -->
+The app shows the graph built with this code from the senator tweets, together with our
+annotations.
+
+- **Timeline:** every connected component of the graph, which the app calls a topic, is a
+  band from where it arises to where it ends. Play the timeline forward, or search the
+  topics by keyword.
+- **Colors:** nodes are colored by the party balance of their tweets, or by the share of
+  tweets with an annotation you choose: a setting, a character, a moral foundation, a
+  senator or a senator community.
+- **Side panel:** click a topic or a node to see its activity over time, party split,
+  senator communities, annotations, senators and tweets.
+- **Links:** the address holds the current view and selection, so any view can be shared.
 
 ## Citation
 
