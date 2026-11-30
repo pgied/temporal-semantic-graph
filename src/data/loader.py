@@ -41,7 +41,7 @@ def load_annotations_df(annotations_file_path: str | Path, tweets_file_path: str
                         decompositions_file_path: str | Path) -> pd.DataFrame:
     """Rebuild the full annotation table from a stripped annotation CSV and the raw data.
 
-    The annotation CSVs (data/annotations/) only hold `id` and our annotations. Tweet text,
+    The annotation CSVs (data/annotations/final/) only hold `id` and our annotations. Tweet text,
     decompositions and the metadata of Hoyle et al. are added back from the raw files by `id`.
     Rows keep the order of the annotation file.
     """

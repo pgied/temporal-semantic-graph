@@ -1,0 +1,322 @@
+<script src="https://assets.crowd.aws/crowd-html-elements.js"></script>
+
+<style>
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1a1d23;
+    background-color: #f0f2f5;
+    padding: 20px;
+    line-height: 1.55;
+  }
+  .task-container { max-width: 1000px; margin: 0 auto; }
+
+  /* Header */
+  .task-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .task-header h1 { font-size: 1.4em; font-weight: 700; margin: 0; }
+  .codebook-link { font-size: 0.85em; color: #2563eb; text-decoration: none; font-weight: 600; padding: 8px 16px; border: 1px solid #bfdbfe; border-radius: 6px; background: #eff4ff; }
+  .codebook-link:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+  /* Tweet Card */
+  .tweet-card { background: #fff; border: 1px solid #e2e5ea; border-left: 6px solid #2563eb; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .tweet-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1.5px; color: #8c919a; font-weight: 700; margin-bottom: 12px; }
+  .tweet-text { font-size: 1.3em; line-height: 1.5; color: #000; font-weight: 500; margin-bottom: 18px; }
+  .tweet-date { font-size: 0.8em; color: #6c757d; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; }
+
+  /* Decompositions */
+  .decomp-card { background: #f8fafb; border: 1px solid #d0e3f0; border-left: 6px solid #10b981; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .decomp-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1.5px; color: #6b8e8e; font-weight: 700; margin-bottom: 12px; }
+  .decomp-hint { font-size: 0.78em; color: #6c757d; margin-bottom: 14px; font-style: italic; }
+  .decomp-list { list-style: none; padding: 0; margin: 0; }
+  .decomp-list li { padding: 8px 12px; margin-bottom: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 5px; font-size: 0.95em; line-height: 1.45; }
+  .decomp-list li::before { content: '→ '; color: #10b981; font-weight: 700; }
+
+  /* Panels & Steps */
+  .panel { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .panel-title { font-size: 1.1em; font-weight: 700; margin: 0 0 18px 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+  .step-badge { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #2563eb; color: #fff; font-size: 0.8em; font-weight: 700; margin-right: 8px; vertical-align: baseline; }
+
+  /* 3-Column Radio Grid */
+  .radio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .radio-label { display: flex; align-items: center; padding: 10px 14px; background: #fdfdfd; border: 1px solid #dee2e6; border-radius: 6px; cursor: pointer; font-size: 0.9em; transition: background 0.2s; }
+  .radio-label:hover { background: #f1f3f5; border-color: #adb5bd; }
+  .radio-label input[type="radio"] { margin-right: 10px; transform: scale(1.1); cursor: pointer; }
+  .other-label { background-color: #fff3cd; border-color: #ffeeba; }
+  .other-label:hover { background-color: #ffe8a1; }
+
+  /* Extras (Confidence & Secondary) */
+  .extras-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .conf-grid { display: flex; gap: 15px; }
+  .conf-label { display: flex; align-items: center; font-size: 0.9em; cursor: pointer; background: #fdfdfd; border: 1px solid #dee2e6; padding: 8px 16px; border-radius: 20px; }
+  .conf-label:hover { background: #f1f3f5; }
+  .conf-label input[type="radio"] { margin-right: 8px; }
+  .secondary-select { width: 100%; padding: 10px; border: 1px solid #dee2e6; border-radius: 6px; font-size: 0.9em; background: #fff; cursor: pointer; }
+  .secondary-hint { font-size: 0.75em; color: #8c919a; margin-top: 8px; }
+
+  /* Native Collapsible Accordions */
+  details { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  summary { padding: 16px 20px; font-weight: 700; cursor: pointer; font-size: 0.95em; list-style: none; outline: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '\25BC'; float: right; color: #8c919a; font-size: 0.8em; transform: scaleY(0.8); }
+  details[open] summary::after { content: '\25B2'; }
+  .details-content { padding: 0 20px 20px 20px; font-size: 0.85em; color: #333; line-height: 1.6; }
+
+  /* Reference Table inside Details */
+  .ref-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .ref-table th { background: #343a40; color: #fff; padding: 10px; text-align: left; font-weight: 600; font-size: 0.9em; }
+  .ref-table td { padding: 10px; border-bottom: 1px solid #e2e5ea; vertical-align: top; }
+  .ref-table tr:nth-child(even) td { background: #f8f9fa; }
+  .ref-table strong { font-family: monospace; font-size: 1.1em; }
+
+  /* Worked Examples */
+  .example-box { background: #fafbfc; border: 1px solid #e2e5ea; border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+  .example-box .ex-tweet { font-style: italic; margin-bottom: 8px; color: #333; }
+  .example-box .ex-decomps { margin: 8px 0; padding-left: 18px; color: #555; font-size: 0.9em; }
+  .example-box .ex-answer { font-weight: 700; color: #2563eb; margin-top: 8px; }
+  .example-box .ex-reason { font-size: 0.85em; color: #555; margin-top: 4px; }
+
+  /* Intro box */
+  .intro-box { background: #eef3ff; border: 1px solid #c7d7f5; border-radius: 8px; padding: 20px 24px; margin-bottom: 25px; }
+  .intro-box h2 { font-size: 1.05em; font-weight: 700; margin: 0 0 10px 0; color: #1e3a5f; }
+  .intro-box p { font-size: 0.88em; color: #334155; margin: 0 0 8px 0; line-height: 1.6; }
+  .intro-box p:last-child { margin-bottom: 0; }
+  .intro-box ul { font-size: 0.88em; color: #334155; margin: 6px 0 10px 0; padding-left: 20px; line-height: 1.6; }
+
+  .submit-container { text-align: right; padding: 20px 0; }
+</style>
+
+<crowd-form answer-format="flatten-objects">
+  <div class="task-container">
+
+    <!-- Header -->
+    <div class="task-header">
+      <h1>CAP Topic Classification</h1>
+      <a href="https://www.comparativeagendas.net/pages/master-codebook" target="_blank" class="codebook-link">View Official Codebook</a>
+    </div>
+
+    <!-- Intro Context -->
+    <div class="intro-box">
+      <h2>What is this task?</h2>
+      <p>You will read a <strong>tweet from a U.S. Senator</strong> along with a set of <strong>decomposed propositions</strong> - simple statements that capture the explicit and implicit meanings behind the tweet. Your job is to classify the tweet's <strong>primary policy topic</strong> using the Comparative Agendas Project (CAP) coding scheme.</p>
+      <p>For each item you will see:</p>
+      <ul>
+        <li><strong>The original tweet</strong> - the text as posted.</li>
+        <li><strong>Decomposed propositions</strong> - short statements that break down what the tweet explicitly says and implicitly communicates. Use these to help identify the underlying policy area.</li>
+        <li><strong>The date</strong> - when the tweet was posted, for temporal context.</li>
+      </ul>
+      <p>You will <strong>not</strong> see the senator's name or party. Please base your annotation solely on the policy content of the tweet and its propositions.</p>
+    </div>
+
+    <!-- Tweet -->
+    <div class="tweet-card">
+      <div class="tweet-label">Original Tweet</div>
+      <div class="tweet-text">${tweet}</div>
+      <div class="tweet-date">Posted: ${date}</div>
+    </div>
+
+    <!-- Decompositions -->
+    <div class="decomp-card">
+      <div class="decomp-label">Decomposed Propositions</div>
+      <div class="decomp-hint">These statements capture explicit and implicit meanings behind the tweet. Use them to help identify the policy topic.</div>
+      <ul class="decomp-list">
+        ${decomposition}
+      </ul>
+    </div>
+
+    <!-- Step 1: Primary Topic -->
+    <div class="panel">
+      <div class="panel-title"><span class="step-badge">1</span> Select the Primary CAP Topic (Required)</div>
+      <p style="font-size: 0.85em; color: #6c757d; margin-top: 0; margin-bottom: 16px;">
+        Based on the tweet <strong>and</strong> its decompositions, choose the single topic that best captures the core policy content.
+      </p>
+      <div class="radio-grid">
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Macroeconomics" required /> 1. Macroeconomics</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Civil_Rights" required /> 2. Civil Rights</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Health" required /> 3. Health</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Agriculture" required /> 4. Agriculture</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Labor" required /> 5. Labor</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Education" required /> 6. Education</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Environment" required /> 7. Environment</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Energy" required /> 8. Energy</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Immigration" required /> 9. Immigration</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Transportation" required /> 10. Transportation</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Law_and_Crime" required /> 11. Law and Crime</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Social_Welfare" required /> 12. Social Welfare</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Housing" required /> 13. Housing</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Domestic_Commerce" required /> 14. Domestic Commerce</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Defense" required /> 15. Defense</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Technology" required /> 16. Technology</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Foreign_Trade" required /> 17. Foreign Trade</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="International_Affairs" required /> 18. International Affairs</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Government_Operations" required /> 19. Government Operations</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Public_Lands" required /> 20. Public Lands</label>
+        <label class="radio-label"><input type="radio" name="cap_topic" value="Culture" required /> 21. Culture</label>
+        <label class="radio-label other-label"><input type="radio" name="cap_topic" value="99_Other" required /> <strong>99. Other</strong> ONLY for non-policy content (greetings, sports, birthdays). Do NOT use when unsure.</label>
+      </div>
+    </div>
+
+    <!-- Step 2 & 3: Confidence & Secondary -->
+    <div class="extras-row">
+      <div class="panel" style="margin-bottom: 0;">
+        <div class="panel-title"><span class="step-badge">2</span> Confidence (Required)</div>
+        <div class="conf-grid">
+          <label class="conf-label"><input type="radio" name="confidence" value="high" required /> High</label>
+          <label class="conf-label"><input type="radio" name="confidence" value="medium" required /> Medium</label>
+          <label class="conf-label"><input type="radio" name="confidence" value="low" required /> Low</label>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 0;">
+        <div class="panel-title"><span class="step-badge">3</span> Secondary Topic (Optional)</div>
+        <select class="secondary-select" name="secondary_topic">
+          <option value="">-- None --</option>
+          <option value="Macroeconomics">1. Macroeconomics</option>
+          <option value="Civil_Rights">2. Civil Rights</option>
+          <option value="Health">3. Health</option>
+          <option value="Agriculture">4. Agriculture</option>
+          <option value="Labor">5. Labor</option>
+          <option value="Education">6. Education</option>
+          <option value="Environment">7. Environment</option>
+          <option value="Energy">8. Energy</option>
+          <option value="Immigration">9. Immigration</option>
+          <option value="Transportation">10. Transportation</option>
+          <option value="Law_and_Crime">11. Law and Crime</option>
+          <option value="Social_Welfare">12. Social Welfare</option>
+          <option value="Housing">13. Housing</option>
+          <option value="Domestic_Commerce">14. Domestic Commerce</option>
+          <option value="Defense">15. Defense</option>
+          <option value="Technology">16. Technology</option>
+          <option value="Foreign_Trade">17. Foreign Trade</option>
+          <option value="International_Affairs">18. International Affairs</option>
+          <option value="Government_Operations">19. Government Operations</option>
+          <option value="Public_Lands">20. Public Lands</option>
+          <option value="Culture">21. Culture</option>
+          <option value="Other">99. Other</option>
+        </select>
+        <div class="secondary-hint">Use only if a second topic feels equally prevalent.</div>
+      </div>
+    </div>
+
+    <!-- Accordion: Decision Rules -->
+    <details>
+      <summary>Decision Rules &amp; Tie-Breakers</summary>
+      <div class="details-content">
+        <p>If multiple topics seem relevant, apply these rules in order:</p>
+        <ol style="margin: 0; padding-left: 20px;">
+          <li><strong>Primary Claim or Action:</strong> What is the author specifically asking for or proposing?</li>
+          <li><strong>Elaboration:</strong> Which topic receives the most detail in the tweet and decompositions?</li>
+          <li><strong>Substance over Group:</strong> Prefer the specific policy area (e.g., <em>Health</em>) over the affected group (e.g., <em>Social Welfare</em>).</li>
+          <li><strong>Granularity:</strong> Prefer narrower, more specific topics over broad ones.</li>
+          <li><strong>Tie-breaker:</strong> If still genuinely ambiguous, choose the topic most central to the author's intent as expressed in the decompositions.</li>
+        </ol>
+        <p style="margin-top: 12px;"><strong>Procedural vs. Substantive:</strong> Tweets about government shutdowns or legislative procedure go to <em>19. Government Operations</em> unless the tweet primarily focuses on a specific policy at stake (e.g., a shutdown tweet really about immigration &rarr; <em>9. Immigration</em>).</p>
+        <p><strong>99. Other:</strong> Use only for content with <strong>no identifiable policy substance</strong> &mdash; personal greetings, sports commentary, generic congratulations, media appearance announcements, or purely partisan rhetoric with no specific policy claim.</p>
+      </div>
+    </details>
+
+    <!-- Accordion: Worked Examples -->
+    <details>
+      <summary>Worked Examples</summary>
+      <div class="details-content">
+
+        <div class="example-box">
+          <div class="ex-tweet">"We must achieve economic justice in this country &mdash; that means equal pay for equal work NOW."</div>
+          <ul class="ex-decomps">
+            <li>Equal pay for equal work is essential</li>
+            <li>Economic justice requires fair compensation</li>
+            <li>Gender pay gap needs to be addressed</li>
+            <li>Pay should be based on merit, not gender</li>
+          </ul>
+          <div class="ex-answer">&rarr; 5. Labor</div>
+          <div class="ex-reason">The primary claim is about equal pay &mdash; a fair labor standards issue. "Economic justice" might suggest Macroeconomics, but the specific focus is wage fairness.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"A reminder of #WhatsAtStake: The #ACA is a lifeline for Marylanders like Don. They shouldn't have to worry &hellip; because Republicans want to ram through their #SCOTUS nominee to take away their health care."</div>
+          <ul class="ex-decomps">
+            <li>The ACA is vital for Maryland residents</li>
+            <li>Affordable healthcare is crucial for people's well-being</li>
+            <li>Republicans are trying to remove healthcare protections</li>
+            <li>Supreme Court nominee could impact the ACA</li>
+            <li>People's lives are at risk due to potential healthcare changes</li>
+          </ul>
+          <div class="ex-answer">&rarr; 3. Health</div>
+          <div class="ex-reason">Two topics compete: Health (ACA) and Government Operations (SCOTUS). The primary claim is protecting healthcare access; 4 of 5 decompositions are about health. The court nomination is the mechanism, not the policy substance.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"We've got to make sure everyone has access to affordable health care in rural communities."</div>
+          <ul class="ex-decomps">
+            <li>Everyone should have access to affordable healthcare, including rural areas</li>
+            <li>Telehealth services have been expanded due to COVID-19</li>
+            <li>Funding for rural health clinics has been increased</li>
+            <li>Access to mental health services in rural areas has been improved</li>
+          </ul>
+          <div class="ex-answer">&rarr; 3. Health</div>
+          <div class="ex-reason">The affected group is rural communities (which might suggest Housing/Rural Development), but the substantive policy is healthcare access, telehealth, and mental health services. Substance over group.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"The choice to fund the government by Friday is simple. 1) pass a bipartisan bill OR 2) Democrats manufacture a crisis &amp; force a government shutdown."</div>
+          <ul class="ex-decomps">
+            <li>Funding the government should be achieved through a bipartisan bill</li>
+            <li>Democrats may cause a government shutdown over an unrelated issue</li>
+            <li>Resolving the unrelated issue can be postponed until March</li>
+          </ul>
+          <div class="ex-answer">&rarr; 19. Government Operations</div>
+          <div class="ex-reason">The tweet is entirely about government funding mechanics and partisan blame. No specific substantive policy area is elaborated.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"As co-chairs of the Human Rights Caucus, Senator @ChrisCoons and I issued a joint statement in response to @VP Pence's criticism of Burma's treatment of the Rohingya."</div>
+          <ul class="ex-decomps">
+            <li>Burma's treatment of the Rohingya is criticized</li>
+            <li>Human Rights Caucus is concerned about human rights violations</li>
+            <li>VP Pence's comments were criticized</li>
+          </ul>
+          <div class="ex-answer">&rarr; 18. International Affairs</div>
+          <div class="ex-reason">Although "human rights" appears, this concerns a foreign country's treatment of an ethnic group &mdash; international diplomacy, not domestic civil rights.</div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- Accordion: Full Reference Table -->
+    <details>
+      <summary>Full CAP Reference Table</summary>
+      <div class="details-content">
+        <table class="ref-table">
+          <thead><tr><th style="width:25%;">Topic</th><th>Subtopics &amp; Scope</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Macroeconomics</strong></td><td>Interest rates, inflation, unemployment, monetary policy, budget, tax code, industrial policy.</td></tr>
+            <tr><td><strong>2. Civil Rights</strong></td><td>Discrimination (minority/gender/age), voting rights, free speech, privacy, anti-government.</td></tr>
+            <tr><td><strong>3. Health</strong></td><td>Reform, insurance, pharmaceuticals, facilities, liability, disease prevention, mental health, drug abuse.</td></tr>
+            <tr><td><strong>4. Agriculture</strong></td><td>Farm subsidies, food inspection/safety, marketing, animal/crop disease, fisheries.</td></tr>
+            <tr><td><strong>5. Labor</strong></td><td>Worker safety, training, benefits/pensions, unions, fair labor standards, youth/migrant labor.</td></tr>
+            <tr><td><strong>6. Education</strong></td><td>Higher ed, elementary/secondary, underprivileged programs, vocational, special education.</td></tr>
+            <tr><td><strong>7. Environment</strong></td><td>Drinking water, waste, hazardous waste, air pollution, climate change, recycling, species/forests.</td></tr>
+            <tr><td><strong>8. Energy</strong></td><td>Nuclear, electricity, gas/oil, coal, renewables, energy conservation.</td></tr>
+            <tr><td><strong>9. Immigration</strong></td><td>Immigration, refugees, citizenship issues.</td></tr>
+            <tr><td><strong>10. Transportation</strong></td><td>Mass transit, highways, air travel, railroad, maritime, infrastructure &amp; public works.</td></tr>
+            <tr><td><strong>11. Law &amp; Crime</strong></td><td>Agencies, white-collar crime, illegal drugs, courts, prisons, juvenile crime, family issues, police, scams.</td></tr>
+            <tr><td><strong>12. Social Welfare</strong></td><td>Low-income assistance, elderly/disabled assistance, volunteer associations, child care.</td></tr>
+            <tr><td><strong>13. Housing</strong></td><td>Urban/rural development, low-income housing, veterans/elderly housing, homelessness.</td></tr>
+            <tr><td><strong>14. Domestic Commerce</strong></td><td>Banking, securities, consumer finance, bankruptcy, small business, patents, disaster relief, tourism.</td></tr>
+            <tr><td><strong>15. Defense</strong></td><td>Alliances, intelligence, readiness, nuclear arms, personnel, procurement, installations.</td></tr>
+            <tr><td><strong>16. Technology</strong></td><td>Space, science transfer, telecom, broadcast, weather forecasting, computers.</td></tr>
+            <tr><td><strong>17. Foreign Trade</strong></td><td>Trade agreements, exports, private investments, competitiveness, tariffs, exchange rates.</td></tr>
+            <tr><td><strong>18. International Affairs</strong></td><td>Foreign aid, developing countries, IMF/World Bank, human rights, UN/NGOs, terrorism, diplomats.</td></tr>
+            <tr><td><strong>19. Government Ops</strong></td><td>Intergovernmental relations, bureaucracy, postal service, employees, procurement, tax admin, campaigns.</td></tr>
+            <tr><td><strong>20. Public Lands</strong></td><td>National parks, indigenous affairs, public lands, water resources, territories.</td></tr>
+            <tr><td><strong>21. Culture</strong></td><td>Cultural policy issues, arts, humanities.</td></tr>
+            <tr><td><strong>99. Other is NOT a "not sure" option.<strong></td><td> Use it ONLY for tweets with zero policy content (greetings, sports, holidays). If the tweet mentions ANY policy area - even if you're unsure which one - pick the closest topic and use the secondary topic field if another seems equally relevant. Using Other for policy tweets hurts data quality.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="submit-container">
+      <crowd-button form-action="submit" variant="primary">Submit Classification</crowd-button>
+    </div>
+
+  </div>
+</crowd-form>

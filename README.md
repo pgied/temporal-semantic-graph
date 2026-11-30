@@ -103,8 +103,9 @@ decompositions_path: data/raw/gpt3.5_tweets_to_gen_all.jsonl
 
 Every one of the 39,284 tweets is labelled with its **setting** (policy domain), its
 **characters** (hero, villain, victim) and the **moral foundations** it appeals to (Moral
-Foundations Theory, MFT). The annotations are part of this repository, in
-[`data/annotations/`](data/annotations/):
+Foundations Theory, MFT). The labels were produced by large language models and checked
+against labels by crowdworkers (see [How the labels were made](#how-the-labels-were-made)).
+They are part of this repository, in [`data/annotations/final/`](data/annotations/final/):
 
 | File                                                                      | Content                                                                                                                                                                   |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -118,7 +119,7 @@ annotation file:
 from src.data.loader import load_annotations_df
 
 df = load_annotations_df(
-    "data/annotations/df_annotations_resolution_1.0.csv",
+    "data/annotations/final/df_annotations_resolution_1.0.csv",
     "data/raw/sampled_tweets_senate_115-117.jsonl",
     "data/raw/gpt3.5_tweets_to_gen_all.jsonl",
 )
@@ -240,9 +241,94 @@ _Advances in Experimental Social Psychology_, 47, 55–130.
 | `senator_name`   | name of the senator                                                                                             |
 | `nominate_dim1`  | the senator's DW-NOMINATE score (first dimension): negative is liberal, positive is conservative                |
 | `president`      | the president in office when the tweet was posted: `Trump` or `Biden`                                           |
-| `community_id_x` | community of the senator, the same in all five files (6 communities) <!-- TODO: which network and algorithm --> |
+| `community_id_x` | community of the senator at resolution 1.2, the same in all five files                                          |
 | `community_id_y` | community of the senator at the resolution in the file name (2 communities at 0.8 up to 6 at 1.2)               |
-| `component_id`   | connected component of the tweet in the Mapper graph; empty if the tweet is in no node                          |
+| `component_id`   | connected component of the tweet in the paper's Mapper graph (see below); empty if the tweet is in no node      |
+
+`component_id` and the senator communities refer to the Mapper graph of the paper (14,438 nodes,
+9,591 edges and 5,015 connected components). Components are numbered by size, starting with 0 for
+the component with the most nodes; components of the same size are in no particular order. A
+graph you build with this code can differ slightly, see [Reproducibility](#reproducibility).
+
+The senator communities come from a graph of the 120 senators in which two senators are linked
+by the Jaccard similarity of the sets of Mapper nodes that contain their tweets. The graph is
+partitioned with the Leiden algorithm (Traag et al., 2019) at the resolution in the file name;
+a higher resolution gives more and smaller communities. `community_id_x` repeats
+`community_id_y` of the 1.2 file. At 1.2, one of the six communities consists of only two
+senators, Joseph Manchin and Lisa Murkowski.
+
+**Reference:** Traag, V. A., Waltman, L., & van Eck, N. J. (2019). From Louvain to Leiden:
+guaranteeing well-connected communities. _Scientific Reports_, 9, 5233.
+<https://doi.org/10.1038/s41598-019-41695-z>
+
+### How the labels were made
+
+Large language models (LLMs) labelled all 39,284 tweets. To choose the model for each
+dimension and to measure its quality, we compared the LLMs with crowdworkers on a sample:
+
+1. **Crowd labels.** We sampled 250 tweets, stratified by party and balanced across the
+   predefined topics of the dataset and the three Congresses. Workers on Amazon Mechanical
+   Turk from English-speaking countries (US, UK, Canada and Australia), paid at a target rate
+   of 20 USD per hour, labelled every tweet.
+2. **Gold labels.** The crowd labels were aggregated with MACE (Hovy et al., 2013) in two
+   rounds. The first round removed the workers with a trust score below 0.20. The second
+   round left out the labels that workers had marked as low confidence and ran MACE again on
+   the remaining labels of the trusted workers.
+3. **LLM labels.** Grok (`grok-4-1-fast-reasoning`) and Gemini
+   (`gemini-3.1-flash-lite-preview`) labelled the same tweets. For the setting and the moral
+   foundations, the models saw each tweet together with its decompositions and its date. For
+   each dimension, the model that agreed more with the gold labels labelled the whole corpus:
+   Grok the characters, Gemini the setting and the moral foundations.
+
+| Dimension                           | Human α | MV agreement | LLM F1 | LLM α  |
+| ----------------------------------- | ------- | ------------ | ------ | ------ |
+| Setting (Gemini)                    | 0.580   | 0.786        | 0.688  | 0.741  |
+| Characters, overall (Grok)          | 0.537   | 0.800        | 0.614  | 0.617  |
+| Moral foundations, overall (Gemini) | 0.400   | 0.852        | 0.685  | 0.371  |
+| _Characters (Grok)_                 |         |              |        |        |
+| Hero (presence)                     | 0.621   | 0.905        | 0.862  | 0.736  |
+| Villain (presence)                  | 0.649   | 0.921        | 0.819  | 0.705  |
+| Victim (presence)                   | 0.557   | 0.895        | 0.793  | 0.608  |
+| Hero (actor)                        | 0.468   | 0.760        | 0.493  | 0.533  |
+| Villain (actor)                     | 0.519   | 0.742        | 0.684  | 0.742  |
+| Victim (actor)                      | 0.382   | 0.780        | 0.467  | 0.449  |
+| Focus                               | 0.778   | 0.917        | 0.813  | 0.742  |
+| _Moral foundations (Gemini)_        |         |              |        |        |
+| Care                                | 0.396   | 0.827        | 0.762  | 0.526  |
+| Harm                                | 0.440   | 0.839        | 0.704  | 0.409  |
+| Fairness                            | 0.352   | 0.814        | 0.750  | 0.500  |
+| Cheating                            | 0.540   | 0.879        | 0.806  | 0.612  |
+| Loyalty                             | 0.520   | 0.867        | 0.774  | 0.549  |
+| Betrayal                            | 0.584   | 0.906        | 0.607  | 0.216  |
+| Authority                           | 0.521   | 0.864        | 0.710  | 0.421  |
+| Subversion                          | 0.555   | 0.886        | 0.730  | 0.460  |
+| Purity                              | 0.056   | 0.814        | 0.570  | 0.142  |
+| Degradation                         | 0.038   | 0.826        | 0.438  | -0.122 |
+
+- **Human α:** Krippendorff's α among the crowdworkers.
+- **MV agreement:** the share of workers who chose the majority label, averaged over the
+  tweets.
+- **LLM F1:** macro-averaged F1 of the LLM against the gold labels.
+- **LLM α:** Krippendorff's α between the LLM and the gold labels.
+
+Purity and degradation are so rare in the tweets that the crowdworkers hardly agreed on them;
+the paper leaves them out of its analysis, and we recommend using these two columns with
+care. The plot, the fourth element of a narrative in the NPF, is not annotated: we found no
+guidelines on which the crowdworkers agreed well enough.
+
+The files behind the scores are in [`data/annotations/agreement/`](data/annotations/agreement/),
+one folder per dimension:
+
+| File                                      | Content                                                                                                                                                                                                                    |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setting/human/cap_batch_250_agg.csv`     | the 250 tweets with the aggregated crowd labels: majority vote (`mv_cap_topic`, and the share of workers who chose it, `mv_cap_topic_agreement`), Dawid–Skene (`ds_cap_topic`) and MACE (`mace_cap_topic`, the gold label) |
+| `setting/gemini/setting_annotations.json` | Gemini's setting for the 500 tweets of `sample.csv`, which include the 250 above, by tweet id: `runs` holds the code of each run, numbered like `cap_setting`                                                              |
+| `setting/gemini/sample.csv`               | the 500 tweets given to Gemini                                                                                                                                                                                             |
+
+**Reference:** Hovy, D., Berg-Kirkpatrick, T., Vaswani, A., & Hovy, E. (2013). Learning whom to
+trust with MACE. In _Proceedings of the 2013 Conference of the North American Chapter of the
+Association for Computational Linguistics: Human Language Technologies_ (pp. 1120–1130).
+Association for Computational Linguistics. <https://aclanthology.org/N13-1132/>
 
 ## Usage
 
@@ -290,6 +376,17 @@ In `mapper_graph_extended.json`, every node has (times in ISO 8601, UTC):
 | `items`     | per tweet the fields set in `node_items` of `conf/mapper/default.yaml` (by default `id`, `datetime`, `decomposition`, `message`, `user_id`, `account_type`, `party`, `topic_idx`) |
 | `topics`    | per `topic_idx`: `count` in the node, `total_in_time_range` (tweets in the node's time window) and `overall` (all tweets)                                                         |
 
+### Reproducibility
+
+The embedding model runs in bfloat16 on the GPU, which is not reproducible bit for bit across
+machines and library versions. Embeddings computed again differ from those of the paper in the
+last digits (cosine similarity above 0.999), and with HDBSCAN at `min_cluster_size: 2` this
+changes a small part of the graph: a rerun gave 14,427 nodes and 5,036 components instead of the
+paper's 14,438 and 5,015. The `map` stage itself reproduces the paper's graph exactly when it is
+given the paper's embeddings. Because components are numbered by size, a rebuilt graph can number
+them differently from `component_id` in the annotations, so match components by their tweets,
+not by their number.
+
 ## Project structure
 
 ```
@@ -309,7 +406,9 @@ temporal-semantic-graph/
 │   └── utils/
 ├── data/
 │   ├── raw/                    # put the downloaded dataset files here (git-ignored)
-│   ├── annotations/            # our annotations: setting, characters, moral foundations
+│   ├── annotations/
+│   │   ├── final/              # our annotations: setting, characters, moral foundations
+│   │   └── agreement/          # crowd and LLM labels of the 250-tweet sample, per dimension
 │   ├── embeddings/             # stage 1 output (git-ignored)
 │   └── mapper/                 # stage 2 output (git-ignored)
 ├── pyproject.toml

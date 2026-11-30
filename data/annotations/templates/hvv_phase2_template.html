@@ -1,0 +1,719 @@
+<script src="https://assets.crowd.aws/crowd-html-elements.js"></script>
+
+<style>
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1a1d23;
+    background-color: #f0f2f5;
+    padding: 20px;
+    line-height: 1.55;
+  }
+  .task-container { max-width: 1050px; margin: 0 auto; }
+
+  /* Header */
+  .task-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .task-header h1 { font-size: 1.4em; font-weight: 700; margin: 0; }
+
+  /* Intro box */
+  .intro-box { background: #eef3ff; border: 1px solid #c7d7f5; border-radius: 8px; padding: 20px 24px; margin-bottom: 25px; }
+  .intro-box h2 { font-size: 1.05em; font-weight: 700; margin: 0 0 10px 0; color: #1e3a5f; }
+  .intro-box p { font-size: 0.88em; color: #334155; margin: 0 0 8px 0; line-height: 1.6; }
+  .intro-box p:last-child { margin-bottom: 0; }
+  .intro-box ul { font-size: 0.88em; color: #334155; margin: 6px 0 10px 0; padding-left: 20px; line-height: 1.6; }
+
+  /* Tweet Card */
+  .tweet-card { background: #fff; border: 1px solid #e2e5ea; border-left: 6px solid #2563eb; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .tweet-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1.5px; color: #8c919a; font-weight: 700; margin-bottom: 12px; }
+  .tweet-text { font-size: 1.3em; line-height: 1.5; color: #000; font-weight: 500; margin-bottom: 18px; }
+  .tweet-date { font-size: 0.8em; color: #6c757d; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; }
+
+  /* Decompositions */
+  .decomp-card { background: #f8fafb; border: 1px solid #d0e3f0; border-left: 6px solid #10b981; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .decomp-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1.5px; color: #6b8e8e; font-weight: 700; margin-bottom: 12px; }
+  .decomp-hint { font-size: 0.78em; color: #6c757d; margin-bottom: 14px; font-style: italic; }
+  .decomp-list { list-style: none; padding: 0; margin: 0; }
+  .decomp-list li { padding: 8px 12px; margin-bottom: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 5px; font-size: 0.95em; line-height: 1.45; }
+  .decomp-list li::before { content: '\2192 '; color: #10b981; font-weight: 700; }
+
+  /* Panel */
+  .panel { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .panel-title { font-size: 1.1em; font-weight: 700; margin: 0 0 6px 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+  .panel-subtitle { font-size: 0.84em; color: #6c757d; margin: 0 0 18px 0; }
+  .step-badge { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #2563eb; color: #fff; font-size: 0.8em; font-weight: 700; margin-right: 8px; vertical-align: baseline; }
+
+  /* Role panel colour accents */
+  .panel-hero    { border-left: 6px solid #16a34a; }
+  .panel-villain { border-left: 6px solid #dc2626; }
+  .panel-victim  { border-left: 6px solid #d97706; }
+
+  /* Skipped panel (role not present) */
+  .panel-skipped { background: #f8f9fa; border: 1px solid #e2e5ea; border-radius: 8px; padding: 20px 25px; margin-bottom: 20px; opacity: 0.7; }
+  .panel-skipped.panel-hero    { border-left: 6px solid #16a34a; }
+  .panel-skipped.panel-villain { border-left: 6px solid #dc2626; }
+  .panel-skipped.panel-victim  { border-left: 6px solid #d97706; }
+  .skipped-text { font-size: 0.95em; color: #6c757d; font-style: italic; }
+  .skipped-badge { display: inline-block; background: #e9ecef; color: #6c757d; font-size: 0.75em; font-weight: 700; padding: 2px 10px; border-radius: 12px; margin-left: 10px; vertical-align: middle; }
+
+  /* Radio grid for actor types */
+  .actor-group-label { font-size: 0.72em; text-transform: uppercase; letter-spacing: 1.2px; color: #8c919a; font-weight: 700; margin: 18px 0 8px 0; }
+  .actor-group-label:first-child { margin-top: 0; }
+  .actor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+  .actor-radio { display: flex; align-items: flex-start; padding: 10px 14px; background: #fdfdfd; border: 1px solid #dee2e6; border-radius: 6px; cursor: pointer; transition: all 0.15s; font-size: 0.9em; line-height: 1.4; }
+  .actor-radio:hover { background: #f1f3f5; border-color: #adb5bd; }
+  .actor-radio.selected { background: #e8f5e9; border-color: #4caf50; }
+  .actor-radio input[type="radio"] { margin: 2px 10px 0 0; transform: scale(1.15); cursor: pointer; flex-shrink: 0; }
+  .actor-name { font-weight: 600; }
+  .actor-scope { font-size: 0.82em; color: #6c757d; margin-top: 2px; }
+
+  /* Focus radio grid */
+  .focus-grid { display: flex; gap: 15px; flex-wrap: wrap; }
+  .focus-label { display: flex; align-items: center; font-size: 0.9em; cursor: pointer; background: #fdfdfd; border: 1px solid #dee2e6; padding: 10px 18px; border-radius: 20px; transition: background 0.2s; }
+  .focus-label:hover { background: #f1f3f5; border-color: #adb5bd; }
+  .focus-label input[type="radio"] { margin-right: 8px; }
+
+  /* Confidence */
+  .conf-grid { display: flex; gap: 15px; }
+  .conf-label { display: flex; align-items: center; font-size: 0.9em; cursor: pointer; background: #fdfdfd; border: 1px solid #dee2e6; padding: 8px 16px; border-radius: 20px; }
+  .conf-label:hover { background: #f1f3f5; }
+  .conf-label input[type="radio"] { margin-right: 8px; }
+
+  /* Disambiguation callout */
+  .disambig { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 14px 18px; margin: 14px 0; font-size: 0.85em; line-height: 1.55; }
+  .disambig strong { color: #92400e; }
+
+  /* Accordions */
+  details { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  summary { padding: 16px 20px; font-weight: 700; cursor: pointer; font-size: 0.95em; list-style: none; outline: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '\25BC'; float: right; color: #8c919a; font-size: 0.8em; transform: scaleY(0.8); }
+  details[open] summary::after { content: '\25B2'; }
+  .details-content { padding: 0 20px 20px 20px; font-size: 0.85em; color: #333; line-height: 1.6; }
+
+  /* Reference Table */
+  .ref-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .ref-table th { background: #343a40; color: #fff; padding: 10px; text-align: left; font-weight: 600; font-size: 0.9em; }
+  .ref-table td { padding: 10px; border-bottom: 1px solid #e2e5ea; vertical-align: top; font-size: 0.88em; }
+  .ref-table tr:nth-child(even) td { background: #f8f9fa; }
+
+  /* Examples */
+  .example-box { background: #fafbfc; border: 1px solid #e2e5ea; border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+  .example-box .ex-tweet { font-style: italic; margin-bottom: 8px; color: #333; }
+  .example-box .ex-decomps { margin: 8px 0; padding-left: 18px; color: #555; font-size: 0.9em; }
+  .example-box .ex-answer { font-weight: 700; color: #2563eb; margin-top: 8px; font-size: 0.92em; }
+  .example-box .ex-reason { font-size: 0.85em; color: #555; margin-top: 4px; }
+
+  .submit-container { text-align: right; padding: 20px 0; }
+</style>
+
+<crowd-form answer-format="flatten-objects">
+  <div class="task-container">
+
+    <!-- Header -->
+    <div class="task-header">
+      <h1>Narrative Character Identification &mdash; Phase 2</h1>
+    </div>
+
+    <!-- Intro -->
+    <div class="intro-box">
+      <h2>What is this task?</h2>
+      <p>You will read a <strong>tweet from a U.S. Senator</strong> along with <strong>decomposed propositions</strong>. A previous round of annotation has already determined <strong>which narrative roles are present</strong> in this tweet. Your job is to identify <strong>who</strong> fills each present role.</p>
+      <p>Roles marked <strong>"Not present"</strong> have already been resolved &mdash; no action is needed for those. Focus your attention on the role(s) that need classification.</p>
+      <p>For each active role, select the single actor that <strong>best fits</strong> from the taxonomy. Use the decomposed propositions and the decision rules below to guide your choice.</p>
+      <p>You will <strong>not</strong> see the senator's name or party. Annotate based on the narrative content only.</p>
+    </div>
+
+    <!-- Tweet -->
+    <div class="tweet-card">
+      <div class="tweet-label">Original Tweet</div>
+      <div class="tweet-text">${tweet}</div>
+      <div class="tweet-date">Posted: ${date}</div>
+    </div>
+
+    <!-- Decompositions -->
+    <div class="decomp-card">
+      <div class="decomp-label">Decomposed Propositions</div>
+      <div class="decomp-hint">These capture the explicit and implicit meanings behind the tweet. Use them to help identify who fills each role.</div>
+      <ul class="decomp-list">
+        ${decomposition}
+      </ul>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 1: HERO -->
+    <!-- ============================================================ -->
+
+    <!-- Skipped version (hero not present) -->
+    <div class="panel-skipped panel-hero" id="hero-skipped" style="display:none;">
+      <div class="panel-title">
+        <span class="step-badge">1</span> <span style="color:#16a34a;">&#9733;</span> Hero
+        <span class="skipped-badge">NOT PRESENT</span>
+      </div>
+      <div class="skipped-text">No hero was identified in this tweet. No action needed.</div>
+      <input type="hidden" name="hero" value="None">
+    </div>
+
+    <!-- Active version (hero present) -->
+    <div class="panel panel-hero" id="hero-active" style="display:none;">
+      <div class="panel-title"><span class="step-badge">1</span> <span style="color:#16a34a;">&#9733;</span> Hero &mdash; Who takes action to fix, protect, or advocate?</div>
+      <div class="panel-subtitle">
+        A previous round confirmed a hero is present. Select the single actor <strong>most actively</strong> framed as the hero.
+      </div>
+
+      <div class="disambig">
+        <strong>&#9888; "I" vs. "We":</strong> If the tweet uses first-person singular action verbs (<em>"I fought," "I introduced"</em>), choose <strong>Author Themselves</strong> &mdash; even if "we" also appears elsewhere. Choose <strong>Author In-Group</strong> only when the action is truly collective with no individual claim (<em>"Together, we passed&hellip;"</em>).
+      </div>
+
+      <div class="actor-group-label">Author / In-Group</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Author_Themselves" required>
+          <div><span class="actor-name">Author Themselves</span><div class="actor-scope">"I," "me," "my" &mdash; individual action by the tweet's author.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Author_InGroup">
+          <div><span class="actor-name">Author In-Group</span><div class="actor-scope">"We," "us," "our" &mdash; collective action where the author is part of a group.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Political Actors</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Democrat_Specific">
+          <div><span class="actor-name">Democrat &mdash; Specific</span><div class="actor-scope">A named Democrat (e.g., "@SenWarren").</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Democrat_General">
+          <div><span class="actor-name">Democrat &mdash; General</span><div class="actor-scope">"Democrats," "Dems," the Democratic Party as a whole.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Republican_Specific">
+          <div><span class="actor-name">Republican &mdash; Specific</span><div class="actor-scope">A named Republican (e.g., "@SenRubio").</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Republican_General">
+          <div><span class="actor-name">Republican &mdash; General</span><div class="actor-scope">"Republicans," "GOP," the Republican Party as a whole.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Politician_Specific">
+          <div><span class="actor-name">Politician &mdash; Specific</span><div class="actor-scope">A named politician whose party is unknown or unstated.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="President">
+          <div><span class="actor-name">President</span><div class="actor-scope">"POTUS," "the President" &mdash; <strong>only</strong> when framed in executive capacity (signing orders, admin policy). Use Party&ndash;Specific if framed as a partisan actor.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Congress">
+          <div><span class="actor-name">Congress</span><div class="actor-scope">"Congress," "the Senate," "the House," "lawmakers" as a body.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">State Institutions</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Judicial_Institution">
+          <div><span class="actor-name">Judicial Institution</span><div class="actor-scope">Courts, judges, the Supreme Court.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Law_Enforcement">
+          <div><span class="actor-name">Law Enforcement</span><div class="actor-scope">Police, FBI, Border Patrol, domestic security agencies.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Military">
+          <div><span class="actor-name">Military</span><div class="actor-scope">U.S. Armed Forces, "the troops," specific branches.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Government_Institution">
+          <div><span class="actor-name">Government Institution</span><div class="actor-scope">Federal agencies (CDC, EPA, FTC, SAMHSA&hellip;). Use only when not clearly President, military, or law enforcement.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Civil Society &amp; Private Sector</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Media_General">
+          <div><span class="actor-name">Media &mdash; General</span><div class="actor-scope">"The media," "the press," journalists as a group.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Media_Specific">
+          <div><span class="actor-name">Media &mdash; Specific</span><div class="actor-scope">A named outlet or network (e.g., "CNN," "Fox News").</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Private_Sector">
+          <div><span class="actor-name">Private Sector</span><div class="actor-scope">Corporations, "Big Tech," named companies, industry groups.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="NGO_Activist">
+          <div><span class="actor-name">NGO &amp; Activist Orgs</span><div class="actor-scope">Advocacy groups, nonprofits, activist organizations (e.g., Red Cross, NRA, ACLU).</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Civilians</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Civilians_General">
+          <div><span class="actor-name">Civilians &mdash; General</span><div class="actor-scope">"Americans," "families," "taxpayers," "workers," the general public.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Civilians_Identity">
+          <div><span class="actor-name">Civilians &mdash; Identity Group</span><div class="actor-scope">Groups defined by race, ethnicity, gender, religion, or immigration status. <strong>Not</strong> for geographic or occupational groups &mdash; those are General.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">International</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Foreign_State">
+          <div><span class="actor-name">Foreign &mdash; State Actor</span><div class="actor-scope">Foreign governments or leaders acting on behalf of their state.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Foreign_Organization">
+          <div><span class="actor-name">Foreign &mdash; Organization</span><div class="actor-scope">UN, WHO, NATO, international bodies or foreign NGOs.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="NonState_Violent">
+          <div><span class="actor-name">Non-State Violent Actor</span><div class="actor-scope">Terrorist groups, cartels, militias.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Abstract</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="hero" value="Abstract_Entity">
+          <div><span class="actor-name">Abstract Entity</span><div class="actor-scope">Principles or forces framed as having agency (e.g., "democracy," "freedom," "the economy").</div></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 2: VILLAIN -->
+    <!-- ============================================================ -->
+
+    <!-- Skipped version (villain not present) -->
+    <div class="panel-skipped panel-villain" id="villain-skipped" style="display:none;">
+      <div class="panel-title">
+        <span class="step-badge">2</span> <span style="color:#dc2626;">&#10006;</span> Villain
+        <span class="skipped-badge">NOT PRESENT</span>
+      </div>
+      <div class="skipped-text">No villain was identified in this tweet. No action needed.</div>
+      <input type="hidden" name="villain" value="None">
+    </div>
+
+    <!-- Active version (villain present) -->
+    <div class="panel panel-villain" id="villain-active" style="display:none;">
+      <div class="panel-title"><span class="step-badge">2</span> <span style="color:#dc2626;">&#10006;</span> Villain &mdash; Who causes harm, blocks progress, or creates the problem?</div>
+      <div class="panel-subtitle">
+        A previous round confirmed a villain is present. Select the single actor <strong>most directly blamed</strong>.
+      </div>
+
+      <div class="disambig">
+        <strong>&#9888; Company vs. Systemic Condition:</strong> If a <em>named company or industry</em> is blamed ("Big Pharma is price-gouging," "Facebook is censoring"), choose <strong>Private Sector</strong>. Choose <strong>Abstract Entity</strong> only when harm comes from an impersonal force with <em>no identifiable human agent</em> ("gas prices are rising," "the pandemic").
+      </div>
+      <div class="disambig">
+        <strong>&#9888; President vs. Party&ndash;Specific:</strong> Use <strong>President</strong> when blamed in executive capacity ("the administration's policy," "POTUS signed an order"). Use <strong>Democrat/Republican&ndash;Specific</strong> when framed as a partisan actor ("he's blocking the bill for political gain").
+      </div>
+
+      <div class="actor-group-label">Author / In-Group</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Author_Themselves" required>
+          <div><span class="actor-name">Author Themselves</span><div class="actor-scope">The tweet's author is framed as causing harm (rare in political tweets).</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Author_InGroup">
+          <div><span class="actor-name">Author In-Group</span><div class="actor-scope">"We" are framed as having caused or contributed to the problem.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Political Actors</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Democrat_Specific">
+          <div><span class="actor-name">Democrat &mdash; Specific</span><div class="actor-scope">A named Democrat blamed for harm or obstruction.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Democrat_General">
+          <div><span class="actor-name">Democrat &mdash; General</span><div class="actor-scope">"Democrats," "Dems" blamed as a group.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Republican_Specific">
+          <div><span class="actor-name">Republican &mdash; Specific</span><div class="actor-scope">A named Republican blamed for harm or obstruction.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Republican_General">
+          <div><span class="actor-name">Republican &mdash; General</span><div class="actor-scope">"Republicans," "GOP" blamed as a group.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Politician_Specific">
+          <div><span class="actor-name">Politician &mdash; Specific</span><div class="actor-scope">A named politician (unknown/unstated party) blamed.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="President">
+          <div><span class="actor-name">President</span><div class="actor-scope">Blamed in <strong>executive capacity</strong> (policy, orders, "the administration"). Not for partisan framing.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Congress">
+          <div><span class="actor-name">Congress</span><div class="actor-scope">"Congress," "the Senate," "the House" blamed for inaction or obstruction.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">State Institutions</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Judicial_Institution">
+          <div><span class="actor-name">Judicial Institution</span><div class="actor-scope">Courts, judges blamed for harmful rulings.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Law_Enforcement">
+          <div><span class="actor-name">Law Enforcement</span><div class="actor-scope">Police, FBI, agencies blamed for overreach, abuse, or failure.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Military">
+          <div><span class="actor-name">Military</span><div class="actor-scope">Military forces blamed for harm.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Government_Institution">
+          <div><span class="actor-name">Government Institution</span><div class="actor-scope">Federal agencies blamed (CDC, EPA, FTC&hellip;). Not President/military/law enforcement.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Civil Society &amp; Private Sector</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Media_General">
+          <div><span class="actor-name">Media &mdash; General</span><div class="actor-scope">"The media," "the press" blamed.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Media_Specific">
+          <div><span class="actor-name">Media &mdash; Specific</span><div class="actor-scope">A named outlet blamed (e.g., "CNN," "Fox News").</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Private_Sector">
+          <div><span class="actor-name">Private Sector</span><div class="actor-scope">Corporations, "Big Tech," "Big Pharma," named companies blamed. <strong>Use this whenever a company or industry is identified as the source of harm.</strong></div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="NGO_Activist">
+          <div><span class="actor-name">NGO &amp; Activist Orgs</span><div class="actor-scope">Advocacy groups or nonprofits blamed.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Civilians</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Civilians_General">
+          <div><span class="actor-name">Civilians &mdash; General</span><div class="actor-scope">The general public or a broad group blamed.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Civilians_Identity">
+          <div><span class="actor-name">Civilians &mdash; Identity Group</span><div class="actor-scope">Groups defined by race, ethnicity, gender, religion, or immigration status blamed.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">International</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Foreign_State">
+          <div><span class="actor-name">Foreign &mdash; State Actor</span><div class="actor-scope">Foreign governments or leaders blamed (e.g., "Russia," "China," "Putin").</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Foreign_Organization">
+          <div><span class="actor-name">Foreign &mdash; Organization</span><div class="actor-scope">International bodies blamed (UN, WHO&hellip;).</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="NonState_Violent">
+          <div><span class="actor-name">Non-State Violent Actor</span><div class="actor-scope">Terrorist groups, cartels, militias blamed.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Abstract</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="villain" value="Abstract_Entity">
+          <div><span class="actor-name">Abstract Entity</span><div class="actor-scope">Impersonal forces with <strong>no identifiable human agent</strong> that the tweet <strong>explicitly personifies as causing harm</strong>: "this disease is robbing families," "inflation is destroying savings." <strong>Rare.</strong></div></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 3: VICTIM -->
+    <!-- ============================================================ -->
+
+    <!-- Skipped version (victim not present) -->
+    <div class="panel-skipped panel-victim" id="victim-skipped" style="display:none;">
+      <div class="panel-title">
+        <span class="step-badge">3</span> <span style="color:#d97706;">&#9888;</span> Victim
+        <span class="skipped-badge">NOT PRESENT</span>
+      </div>
+      <div class="skipped-text">No victim was identified in this tweet. No action needed.</div>
+      <input type="hidden" name="victim" value="None">
+    </div>
+
+    <!-- Active version (victim present) -->
+    <div class="panel panel-victim" id="victim-active" style="display:none;">
+      <div class="panel-title"><span class="step-badge">3</span> <span style="color:#d97706;">&#9888;</span> Victim &mdash; Who is harmed, threatened, or suffering?</div>
+      <div class="panel-subtitle">
+        A previous round confirmed a victim is present. Select who is <strong>most directly framed as suffering</strong>.
+      </div>
+
+      <div class="disambig">
+        <strong>&#9888; General vs. Identity Group:</strong> Use <strong>Civilians &mdash; Identity Group</strong> only for groups defined by <em>race, ethnicity, gender, religion, or immigration status</em> (e.g., "Black families," "immigrants," "Muslim Americans"). Geographic groups ("Texans," "rural communities"), occupational groups ("nurses," "small business owners"), or economic groups ("working families," "the middle class") are <strong>Civilians &mdash; General</strong>.
+      </div>
+
+      <div class="actor-group-label">Author / In-Group</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Author_Themselves" required>
+          <div><span class="actor-name">Author Themselves</span><div class="actor-scope">The author frames themselves as being harmed or targeted.</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Author_InGroup">
+          <div><span class="actor-name">Author In-Group</span><div class="actor-scope">"We" are framed as suffering or being targeted.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Political Actors</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Democrat_Specific">
+          <div><span class="actor-name">Democrat &mdash; Specific</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Democrat_General">
+          <div><span class="actor-name">Democrat &mdash; General</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Republican_Specific">
+          <div><span class="actor-name">Republican &mdash; Specific</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Republican_General">
+          <div><span class="actor-name">Republican &mdash; General</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Politician_Specific">
+          <div><span class="actor-name">Politician &mdash; Specific</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="President">
+          <div><span class="actor-name">President</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Congress">
+          <div><span class="actor-name">Congress</span></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">State Institutions</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Judicial_Institution">
+          <div><span class="actor-name">Judicial Institution</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Law_Enforcement">
+          <div><span class="actor-name">Law Enforcement</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Military">
+          <div><span class="actor-name">Military</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Government_Institution">
+          <div><span class="actor-name">Government Institution</span></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Civil Society &amp; Private Sector</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Media_General">
+          <div><span class="actor-name">Media &mdash; General</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Media_Specific">
+          <div><span class="actor-name">Media &mdash; Specific</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Private_Sector">
+          <div><span class="actor-name">Private Sector</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="NGO_Activist">
+          <div><span class="actor-name">NGO &amp; Activist Orgs</span></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Civilians</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Civilians_General">
+          <div><span class="actor-name">Civilians &mdash; General</span><div class="actor-scope">"Americans," "families," "taxpayers," "workers," geographic groups ("Texans"), occupational groups ("nurses"), economic groups ("working families").</div></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Civilians_Identity">
+          <div><span class="actor-name">Civilians &mdash; Identity Group</span><div class="actor-scope"><strong>Only</strong> groups defined by race, ethnicity, gender, religion, or immigration status.</div></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">International</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Foreign_State">
+          <div><span class="actor-name">Foreign &mdash; State Actor</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Foreign_Organization">
+          <div><span class="actor-name">Foreign &mdash; Organization</span></div>
+        </label>
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="NonState_Violent">
+          <div><span class="actor-name">Non-State Violent Actor</span></div>
+        </label>
+      </div>
+
+      <div class="actor-group-label">Abstract</div>
+      <div class="actor-grid">
+        <label class="actor-radio" onclick="pick(this)">
+          <input type="radio" name="victim" value="Abstract_Entity">
+          <div><span class="actor-name">Abstract Entity</span><div class="actor-scope">Principles or things framed as being harmed (e.g., "democracy," "the environment," "the economy").</div></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 4: FOCUS -->
+    <!-- ============================================================ -->
+    <div class="panel" id="focus-panel">
+      <div class="panel-title"><span class="step-badge">4</span> Narrative Focus (Required)</div>
+      <p style="font-size: 0.85em; color: #6c757d; margin-top: 0; margin-bottom: 16px;">
+        Which role does the tweet <strong>emphasize most</strong>? Choose only among the roles that are present. If all roles were marked "Not present," choose None.
+      </p>
+      <div class="focus-grid" id="focus-options">
+        <label class="focus-label" id="focus-hero-option" style="display:none;"><input type="radio" name="focus" value="Hero" required /> <span style="color:#16a34a; font-weight:600;">&#9733;</span>&nbsp; Hero-focused</label>
+        <label class="focus-label" id="focus-villain-option" style="display:none;"><input type="radio" name="focus" value="Villain" required /> <span style="color:#dc2626; font-weight:600;">&#10006;</span>&nbsp; Villain-focused</label>
+        <label class="focus-label" id="focus-victim-option" style="display:none;"><input type="radio" name="focus" value="Victim" required /> <span style="color:#d97706; font-weight:600;">&#9888;</span>&nbsp; Victim-focused</label>
+        <label class="focus-label" id="focus-none-option" style="display:none;"><input type="radio" name="focus" value="None" required /> None (no narrative)</label>
+      </div>
+    </div>
+
+    <!-- Step 5: Confidence -->
+    <div class="panel">
+      <div class="panel-title"><span class="step-badge">5</span> Confidence (Required)</div>
+      <div class="conf-grid">
+        <label class="conf-label"><input type="radio" name="confidence" value="high" required /> High</label>
+        <label class="conf-label"><input type="radio" name="confidence" value="medium" required /> Medium</label>
+        <label class="conf-label"><input type="radio" name="confidence" value="low" required /> Low</label>
+      </div>
+    </div>
+
+    <!-- Accordion: Decision Rules -->
+    <details>
+      <summary>Decision Rules &amp; Heuristics</summary>
+      <div class="details-content">
+        <ol style="margin: 0; padding-left: 20px;">
+          <li><strong>Specificity Rule:</strong> Prefer the most specific actor type. "The FBI" &rarr; Law Enforcement, not Government Institution. A named Republican senator &rarr; Republican - Specific, not Congress.</li>
+          <li><strong>President vs. Party:</strong> Use <em>President</em> when framed in executive capacity (signing orders, "POTUS," administration policy). Use <em>Party - Specific</em> when framed as a partisan actor (blocking, campaigning).</li>
+          <li><strong>"I" vs. "We" Rule:</strong> If the tweet contains first-person singular action verbs ("I fought," "I introduced," "I'm working to"), choose <strong>Author Themselves</strong> even if "we" also appears. Choose <strong>Author In-Group</strong> only when agency is genuinely collective with no individual claim ("Together, we passed&hellip;").</li>
+          <li><strong>Company vs. Abstract Entity:</strong> If a named company, industry, or sector is blamed ("Big Pharma," "Facebook," "Wall Street"), use <strong>Private Sector</strong>. Use <strong>Abstract Entity</strong> only for truly impersonal forces with no identifiable human agent (gas prices, the pandemic, inflation) &mdash; and only when the tweet clearly personifies that force as an antagonist.</li>
+          <li><strong>General vs. Identity Group:</strong> Use <strong>Civilians &mdash; Identity Group</strong> only for demographics defined by race, ethnicity, gender, religion, or immigration status. Geographic ("Texans"), occupational ("nurses"), and economic ("working families") groups are <strong>Civilians &mdash; General</strong>.</li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- Accordion: Actor Taxonomy Reference -->
+    <details>
+      <summary>Full Actor Taxonomy Reference</summary>
+      <div class="details-content">
+        <table class="ref-table">
+          <thead><tr><th style="width:30%;">Actor Type</th><th>Description &amp; Signals</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Author Themselves</strong></td><td>"I," "me," "my" with individual action verbs. Takes priority over In-Group when both "I" and "we" appear.</td></tr>
+            <tr><td><strong>Author In-Group</strong></td><td>"We," "us," "our" with genuinely collective action and no individual claim by the author.</td></tr>
+            <tr><td><strong>Democrat - Specific</strong></td><td>A named politician identified as Democrat.</td></tr>
+            <tr><td><strong>Democrat - General</strong></td><td>The Democratic Party, "Dems," or Democrats as a group.</td></tr>
+            <tr><td><strong>Republican - Specific</strong></td><td>A named politician identified as Republican.</td></tr>
+            <tr><td><strong>Republican - General</strong></td><td>The Republican Party, "GOP," or Republicans as a group.</td></tr>
+            <tr><td><strong>Politician - Specific</strong></td><td>A named politician with unknown or unstated party.</td></tr>
+            <tr><td><strong>President</strong></td><td>"POTUS," "the President" in executive capacity. Use Party-Specific if framed as a partisan actor.</td></tr>
+            <tr><td><strong>Congress</strong></td><td>"Congress," "lawmakers," "the Senate," "the House" as a body.</td></tr>
+            <tr><td><strong>Judicial Institution</strong></td><td>Courts, judges, the Supreme Court.</td></tr>
+            <tr><td><strong>Law Enforcement</strong></td><td>Police, FBI, Border Patrol, domestic security agencies.</td></tr>
+            <tr><td><strong>Military</strong></td><td>U.S. Armed Forces, "the troops," specific branches.</td></tr>
+            <tr><td><strong>Government Institution</strong></td><td>Federal agencies (CDC, EPA, FTC, SAMHSA). Not President, military, or law enforcement.</td></tr>
+            <tr><td><strong>Media - General</strong></td><td>"The media," "the press," journalists as a group.</td></tr>
+            <tr><td><strong>Media - Specific</strong></td><td>A named outlet or network.</td></tr>
+            <tr><td><strong>Private Sector</strong></td><td>Corporations, "Big Tech," "Big Pharma," named companies, industry groups.</td></tr>
+            <tr><td><strong>NGO &amp; Activist Orgs</strong></td><td>Advocacy groups, nonprofits, activists (e.g., Red Cross, NRA, ACLU).</td></tr>
+            <tr><td><strong>Civilians - General</strong></td><td>"Americans," "families," "taxpayers," "workers," geographic groups, occupational groups, economic groups.</td></tr>
+            <tr><td><strong>Civilians - Identity Group</strong></td><td>Groups defined <strong>only</strong> by race, ethnicity, gender, religion, or immigration status.</td></tr>
+            <tr><td><strong>Foreign - State Actor</strong></td><td>Foreign governments or leaders acting on behalf of their state.</td></tr>
+            <tr><td><strong>Foreign - Organization</strong></td><td>UN, WHO, international bodies, foreign NGOs.</td></tr>
+            <tr><td><strong>Non-State Violent Actor</strong></td><td>Terrorist groups, cartels, militias.</td></tr>
+            <tr><td><strong>Abstract Entity</strong></td><td>Impersonal forces with no identifiable human agent. Principles like democracy, freedom, the economy.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <!-- Quality control notice -->
+    <div style="background: #f8f9fa; border: 1px solid #e2e5ea; border-radius: 8px; padding: 14px 20px; margin-bottom: 20px; font-size: 0.82em; color: #6c757d; line-height: 1.55;">
+      <strong style="color: #495057;">A note on quality:</strong> We review all annotations for quality and consistency. Annotations that show careful reading and thoughtful use of the decision rules help us maintain high data quality &mdash; and we may adjust qualification for future batches based on these reviews. Thank you for your care with this task.
+    </div>
+
+    <div class="submit-container">
+      <crowd-button form-action="submit" variant="primary">Submit Annotation</crowd-button>
+    </div>
+
+  </div>
+</crowd-form>
+
+<script>
+  function pick(el) {
+    var name = el.querySelector('input[type="radio"]').name;
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function(r) {
+      r.closest('.actor-radio').classList.remove('selected');
+    });
+    el.classList.add('selected');
+    el.querySelector('input[type="radio"]').checked = true;
+  }
+
+  // Phase 1 results injected as template variables
+  var heroPresent   = '${hero_present}';
+  var villainPresent = '${villain_present}';
+  var victimPresent  = '${victim_present}';
+
+  function initPanel(role, isPresent) {
+    var skipped = document.getElementById(role + '-skipped');
+    var active  = document.getElementById(role + '-active');
+    if (isPresent === 'Yes') {
+      active.style.display = 'block';
+      skipped.style.display = 'none';
+    } else {
+      skipped.style.display = 'block';
+      active.style.display = 'none';
+    }
+  }
+
+  initPanel('hero', heroPresent);
+  initPanel('villain', villainPresent);
+  initPanel('victim', victimPresent);
+
+  // Focus options: only show options for present roles
+  var anyPresent = false;
+  if (heroPresent === 'Yes') {
+    document.getElementById('focus-hero-option').style.display = 'flex';
+    anyPresent = true;
+  }
+  if (villainPresent === 'Yes') {
+    document.getElementById('focus-villain-option').style.display = 'flex';
+    anyPresent = true;
+  }
+  if (victimPresent === 'Yes') {
+    document.getElementById('focus-victim-option').style.display = 'flex';
+    anyPresent = true;
+  }
+  if (!anyPresent) {
+    // All None — auto-set focus to None
+    document.getElementById('focus-none-option').style.display = 'flex';
+    document.querySelector('#focus-none-option input').checked = true;
+  }
+</script>

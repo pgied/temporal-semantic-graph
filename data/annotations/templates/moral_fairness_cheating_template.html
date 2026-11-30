@@ -1,0 +1,376 @@
+<script src="https://assets.crowd.aws/crowd-html-elements.js"></script>
+
+<style>
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1a1d23;
+    background-color: #f0f2f5;
+    padding: 20px;
+    line-height: 1.55;
+  }
+  .task-container { max-width: 1000px; margin: 0 auto; }
+
+  /* Header */
+  .task-header { margin-bottom: 20px; }
+  .task-header h1 { font-size: 1.4em; font-weight: 700; margin: 0; }
+
+  /* Intro box */
+  .intro-box { background: #eef3ff; border: 1px solid #c7d7f5; border-radius: 8px; padding: 20px 24px; margin-bottom: 25px; }
+  .intro-box h2 { font-size: 1.05em; font-weight: 700; margin: 0 0 10px 0; color: #1e3a5f; }
+  .intro-box p { font-size: 0.88em; color: #334155; margin: 0 0 8px 0; line-height: 1.6; }
+  .intro-box p:last-child { margin-bottom: 0; }
+  .intro-box ul { font-size: 0.88em; color: #334155; margin: 6px 0 10px 0; padding-left: 20px; line-height: 1.6; }
+
+  /* Tweet Card */
+  .tweet-card { background: #fff; border: 1px solid #e2e5ea; border-left: 6px solid #2563eb; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .tweet-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1.5px; color: #8c919a; font-weight: 700; margin-bottom: 12px; }
+  .tweet-text { font-size: 1.3em; line-height: 1.5; color: #000; font-weight: 500; margin-bottom: 18px; }
+  .tweet-date { font-size: 0.8em; color: #6c757d; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; }
+
+  /* Decompositions */
+  .decomp-card { background: #f8fafb; border: 1px solid #d0e3f0; border-left: 6px solid #10b981; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .decomp-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1.5px; color: #6b8e8e; font-weight: 700; margin-bottom: 12px; }
+  .decomp-hint { font-size: 0.78em; color: #6c757d; margin-bottom: 14px; font-style: italic; }
+  .decomp-list { list-style: none; padding: 0; margin: 0; }
+  .decomp-list li { padding: 8px 12px; margin-bottom: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 5px; font-size: 0.95em; line-height: 1.45; }
+  .decomp-list li::before { content: '\2192 '; color: #10b981; font-weight: 700; }
+
+  /* Panels & Steps */
+  .panel { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .panel-title { font-size: 1.1em; font-weight: 700; margin: 0 0 18px 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+  .step-badge { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #2563eb; color: #fff; font-size: 0.8em; font-weight: 700; margin-right: 8px; vertical-align: baseline; }
+
+  /* Foundation group */
+  .foundation-group { margin-bottom: 20px; padding-bottom: 16px; }
+  .foundation-name { font-size: 0.95em; font-weight: 700; margin-bottom: 10px; color: #1e3a5f; }
+  .foundation-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Checkbox labels */
+  .moral-check { display: flex; align-items: flex-start; padding: 10px 14px; background: #fdfdfd; border: 1px solid #dee2e6; border-radius: 6px; cursor: pointer; font-size: 0.88em; transition: background 0.2s; line-height: 1.45; }
+  .moral-check:hover { background: #f1f3f5; border-color: #adb5bd; }
+  .moral-check input[type="checkbox"] { margin-right: 10px; margin-top: 3px; transform: scale(1.1); cursor: pointer; flex-shrink: 0; }
+  .virtue-check { border-left: 3px solid #10b981; }
+  .vice-check { border-left: 3px solid #ef4444; }
+  .moral-tag { font-weight: 700; margin-right: 4px; }
+  .virtue-tag { color: #10b981; }
+  .vice-tag { color: #ef4444; }
+  .moral-hint { display: block; font-size: 0.82em; color: #8c919a; margin-top: 2px; }
+
+  /* Neither option */
+  .neither-check { display: flex; align-items: center; padding: 12px 16px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 6px; cursor: pointer; font-size: 0.9em; font-weight: 600; margin-top: 16px; }
+  .neither-check:hover { background: #ffe8a1; }
+  .neither-check input[type="checkbox"] { margin-right: 10px; transform: scale(1.15); cursor: pointer; }
+
+  /* Justification */
+  .justification-box { width: 100%; min-height: 70px; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px; font-size: 0.9em; font-family: inherit; line-height: 1.5; resize: vertical; box-sizing: border-box; }
+  .justification-box:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+  .justification-hint { font-size: 0.82em; color: #8c919a; margin-top: 6px; }
+
+  /* Confidence */
+  .conf-grid { display: flex; gap: 15px; }
+  .conf-label { display: flex; align-items: center; font-size: 0.9em; cursor: pointer; background: #fdfdfd; border: 1px solid #dee2e6; padding: 8px 16px; border-radius: 20px; }
+  .conf-label:hover { background: #f1f3f5; }
+  .conf-label input[type="radio"] { margin-right: 8px; }
+
+  /* Accordions */
+  details { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  summary { padding: 16px 20px; font-weight: 700; cursor: pointer; font-size: 0.95em; list-style: none; outline: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '\25BC'; float: right; color: #8c919a; font-size: 0.8em; transform: scaleY(0.8); }
+  details[open] summary::after { content: '\25B2'; }
+  .details-content { padding: 0 20px 20px 20px; font-size: 0.85em; color: #333; line-height: 1.6; }
+
+  /* Examples */
+  .example-box { background: #fafbfc; border: 1px solid #e2e5ea; border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+  .example-box .ex-tweet { font-style: italic; margin-bottom: 8px; color: #333; }
+  .example-box .ex-decomps { margin: 8px 0; padding-left: 18px; color: #555; font-size: 0.9em; }
+  .example-box .ex-answer { font-weight: 700; color: #2563eb; margin-top: 8px; font-size: 0.92em; }
+  .example-box .ex-reason { font-size: 0.85em; color: #555; margin-top: 4px; }
+
+  /* Reference table */
+  .ref-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .ref-table th { background: #343a40; color: #fff; padding: 10px; text-align: left; font-weight: 600; font-size: 0.9em; }
+  .ref-table td { padding: 10px; border-bottom: 1px solid #e2e5ea; vertical-align: top; font-size: 0.88em; }
+  .ref-table tr:nth-child(even) td { background: #f8f9fa; }
+
+  /* Validation warning */
+  .validation-msg { display: none; color: #dc3545; font-size: 0.85em; margin-top: 8px; font-weight: 600; }
+
+  .submit-container { text-align: right; padding: 20px 0; }
+</style>
+
+<crowd-form answer-format="flatten-objects">
+  <div class="task-container">
+
+    <!-- Header -->
+    <div class="task-header">
+      <h1>Fairness / Cheating Annotation</h1>
+    </div>
+
+    <!-- Intro -->
+    <div class="intro-box">
+      <h2>What is this task?</h2>
+      <p>You will read a <strong>tweet from a U.S. Senator</strong> along with <strong>decomposed propositions</strong> that capture its explicit and implicit meanings. Your job is to determine whether the tweet expresses the moral values of <strong>Fairness</strong> and/or <strong>Cheating</strong>.</p>
+      <p>These come from <strong>Moral Foundations Theory</strong>:</p>
+      <ul>
+        <li><strong style="color:#10b981;">Fairness (virtue)</strong> &mdash; Justice, equality, rights, proportional treatment, people getting what they deserve, leveling the playing field.</li>
+        <li><strong style="color:#ef4444;">Cheating (vice)</strong> &mdash; Injustice, exploitation, dishonesty, rigged systems, discrimination, unearned advantage, broken promises.</li>
+      </ul>
+      <p>These are <strong>independent</strong>: a tweet can express Fairness alone, Cheating alone, both, or neither. Check all that apply.</p>
+      <p><strong>Important:</strong> You will <strong>not</strong> see the senator's name or party. Focus only on the text and decompositions.</p>
+      <p><strong>Note:</strong> For some HITs you will be asked to provide a <strong>brief justification</strong> (1&ndash;2 sentences) explaining your annotation. This is required when it appears and helps us ensure annotation quality.</p>
+    </div>
+
+    <!-- Tweet -->
+    <div class="tweet-card">
+      <div class="tweet-label">Original Tweet</div>
+      <div class="tweet-text">${tweet}</div>
+      <div class="tweet-date">Posted: ${date}</div>
+    </div>
+
+    <!-- Decompositions -->
+    <div class="decomp-card">
+      <div class="decomp-label">Decomposed Propositions</div>
+      <div class="decomp-hint">These capture explicit and implicit meanings. Use them to identify appeals to justice, equality, rights, or denunciations of injustice and exploitation that may not be obvious from the tweet alone.</div>
+      <ul class="decomp-list">
+        ${decomposition}
+      </ul>
+    </div>
+
+    <!-- Step 1: Fairness / Cheating -->
+    <div class="panel">
+      <div class="panel-title"><span class="step-badge">1</span> Does this tweet express Fairness and/or Cheating?</div>
+      <p style="font-size: 0.85em; color: #6c757d; margin-top: 0; margin-bottom: 20px;">
+        Check each one <strong>independently</strong>. A tweet can invoke both, one, or neither.
+      </p>
+
+      <div class="foundation-group">
+        <div class="foundation-row">
+          <label class="moral-check virtue-check">
+            <input type="checkbox" name="fairness" value="fairness" />
+            <span><span class="moral-tag virtue-tag">Fairness</span> &mdash; justice, equality, rights, proportional treatment, leveling the playing field
+            <span class="moral-hint">Signals: "equal pay," "justice," "rights," "fair," "deserve," "level playing field," "equal treatment," "accountability," "pay their fair share"</span></span>
+          </label>
+          <label class="moral-check vice-check">
+            <input type="checkbox" name="cheating" value="cheating" />
+            <span><span class="moral-tag vice-tag">Cheating</span> &mdash; injustice, exploitation, dishonesty, rigged systems, discrimination, broken promises
+            <span class="moral-hint">Signals: "unfair," "rigged," "lied," "discrimination," "pay gap," "loophole," "double standard," "special interests," "stacked against"</span></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Neither -->
+      <label class="neither-check">
+        <input type="checkbox" name="neither" value="neither" />
+        Neither &mdash; this tweet does not invoke Fairness or Cheating
+      </label>
+    </div>
+
+    <!-- Step 2: Justification (shown for ~10% of HITs via CSV variable show_justification) -->
+    <div class="panel" id="justification-panel" style="display: none;">
+      <div class="panel-title"><span class="step-badge">2</span> Brief justification (Required for this HIT)</div>
+      <p style="font-size: 0.85em; color: #6c757d; margin-top: 0; margin-bottom: 12px;">
+        In 1&ndash;2 sentences, explain <strong>why</strong> you checked what you checked. What specific words or ideas signal Fairness, Cheating, or neither?
+      </p>
+      <crowd-text-area name="justification" id="justification-input" rows="3" placeholder="e.g., 'The senator highlights a pay gap between men and women (Cheating — systemic injustice) and calls for equal pay (Fairness — people deserve the same compensation for the same work).'"></crowd-text-area>
+      <div class="justification-hint">Tip: Reference specific words or phrases from the tweet or decompositions.</div>
+    </div>
+
+    <!-- Hidden fields for justification tracking -->
+    <input type="hidden" name="justificationRequired" id="justificationRequired" value="false" />
+    <input type="hidden" id="showJustificationFlag" value="${show_justification}" />
+
+    <!-- Step 2/3: Confidence -->
+    <div class="panel">
+      <div class="panel-title"><span class="step-badge" id="confidence-badge">2</span> Confidence (Required)</div>
+      <div class="conf-grid">
+        <label class="conf-label"><input type="radio" name="confidence" value="high" required /> High</label>
+        <label class="conf-label"><input type="radio" name="confidence" value="medium" required /> Medium</label>
+        <label class="conf-label"><input type="radio" name="confidence" value="low" required /> Low</label>
+      </div>
+    </div>
+
+    <!-- Hidden: time tracking -->
+    <input type="hidden" name="timeSpentMs" id="timeSpentMs" value="0" />
+
+    <!-- Accordion: Decision Rules -->
+    <details>
+      <summary>Decision Rules &amp; Common Patterns</summary>
+      <div class="details-content">
+        <ol style="margin: 0; padding-left: 20px;">
+          <li><strong>Appeals to rights, equality, or what people deserve = Fairness.</strong> When a senator says "workers deserve a living wage," "everyone has the right to vote," or "corporations should pay their fair share," they are invoking justice and proportional treatment. This is Fairness.</li>
+          <li><strong>Denouncing injustice, exploitation, or rigged systems = Cheating.</strong> When a tweet highlights a pay gap, tax loopholes for the wealthy, discrimination, broken promises, or a system "stacked against" ordinary people, that signals Cheating.</li>
+          <li><strong>Both often co-occur.</strong> Political tweets frequently pair a denunciation of injustice (Cheating) with a call for justice (Fairness). Example: "Women earn 80 cents on the dollar [Cheating]. They deserve equal pay for equal work [Fairness]."</li>
+          <li><strong>Cheating without Fairness is common.</strong> A tweet can highlight an injustice without proposing a remedy or invoking rights. Example: "Big pharma is exploiting patients with sky-high prices" &mdash; Cheating only.</li>
+          <li><strong>Fairness without Cheating is possible.</strong> A tweet can celebrate a just outcome without emphasizing a prior injustice. Example: "This bill ensures every citizen has equal access to the ballot" &mdash; Fairness only.</li>
+          <li><strong>Distinguish Fairness/Cheating from Care/Harm.</strong> Both can apply to the same tweet, but they are different foundations. Care/Harm is about compassion and suffering. Fairness/Cheating is about justice, rights, and proportionality. "Families can't afford medicine" is Harm. "It's wrong that pharma companies charge Americans more than other countries" is Cheating. A tweet can invoke both.</li>
+          <li><strong>Topic &ne; Fairness/Cheating.</strong> A tweet about taxes, wages, or voting is not automatically Fairness/Cheating. It needs to express a moral judgment about justice, rights, equality, exploitation, or dishonesty. "The tax rate is 21%" is factual, not moral.</li>
+          <li><strong>Use the decompositions.</strong> They often make implicit fairness claims explicit. "63 cents on the dollar" may seem factual, but the decomposition "Black women deserve equal pay" clearly invokes Fairness.</li>
+          <li><strong>When in doubt, don't check it.</strong> Better to leave a box unchecked than to over-annotate.</li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- Accordion: Worked Examples -->
+    <details>
+      <summary>Worked Examples</summary>
+      <div class="details-content">
+
+        <div class="example-box">
+          <div class="ex-tweet">"63 cents on the dollar &mdash; that's how much Black women are paid on average compared to white, non-Hispanic men."</div>
+          <ul class="ex-decomps">
+            <li>There is a significant pay disparity affecting Black women</li>
+            <li>Black women deserve equal pay for equal work</li>
+          </ul>
+          <div class="ex-answer">&rarr; Fairness &#10003; &nbsp; Cheating &#10003;</div>
+          <div class="ex-reason">Fairness: "deserve equal pay" &mdash; an appeal to what is just and proportional. Cheating: the pay gap itself is framed as systemic injustice and discrimination.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"It's simply wrong that billionaires pay a lower tax rate than teachers and firefighters. It's time they pay their fair share."</div>
+          <ul class="ex-decomps">
+            <li>Billionaires pay proportionally less in taxes than working people</li>
+            <li>The tax system should be more equitable</li>
+          </ul>
+          <div class="ex-answer">&rarr; Fairness &#10003; &nbsp; Cheating &#10003;</div>
+          <div class="ex-reason">Cheating: the current tax disparity is framed as morally wrong &mdash; an unjust system. Fairness: "pay their fair share" is an explicit appeal to proportional justice.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"Big pharma spent $200M lobbying Congress last year while patients rationed their insulin. The system is rigged against working families."</div>
+          <ul class="ex-decomps">
+            <li>Pharmaceutical companies use lobbying to influence policy</li>
+            <li>The political system favors corporate interests over ordinary citizens</li>
+          </ul>
+          <div class="ex-answer">&rarr; Cheating &#10003;</div>
+          <div class="ex-reason">Cheating: "rigged against working families" &mdash; the system is framed as exploitative and dishonest, favoring powerful interests. No Fairness &mdash; no explicit call for justice, rights, or a fair alternative is proposed.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"This bill ensures that every eligible citizen can cast their ballot without unnecessary barriers. Voting is a right, not a privilege."</div>
+          <ul class="ex-decomps">
+            <li>The bill removes barriers to voting</li>
+            <li>All eligible citizens have an equal right to vote</li>
+          </ul>
+          <div class="ex-answer">&rarr; Fairness &#10003;</div>
+          <div class="ex-reason">Fairness: "voting is a right" and removing barriers invokes equal treatment and access to democratic participation. No Cheating &mdash; no one is explicitly framed as cheating, exploiting, or rigging the system.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"That means that a mill worker on the late shift, or an elderly citizen who slips and falls, would have to drive over an hour for care."</div>
+          <ul class="ex-decomps">
+            <li>Mill workers and elderly citizens have limited access to healthcare</li>
+            <li>Some individuals must travel long distances for care</li>
+          </ul>
+          <div class="ex-answer">&rarr; Fairness &#10003;</div>
+          <div class="ex-reason">Fairness: the tweet implicitly argues it is unjust that these people lack equal access to healthcare. Note: this tweet also invokes Care/Harm (suffering, compassion), but that is a separate foundation. The fairness claim is about unequal access.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"Arizona is recovering jobs lost during the pandemic &mdash; and there are many job openings across our state."</div>
+          <ul class="ex-decomps">
+            <li>Arizona is experiencing job recovery</li>
+            <li>Employers in Phoenix are hiring</li>
+          </ul>
+          <div class="ex-answer">&rarr; Neither &#10003;</div>
+          <div class="ex-reason">Factual status update about job recovery. No claims about justice, rights, equality, exploitation, or dishonesty.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"I applaud @SAMHSAgov's recent move to provide nearly $7.3M to Alaska to address mental illness &amp; addiction issues."</div>
+          <ul class="ex-decomps">
+            <li>SAMHSA is providing $7.3M for treatment</li>
+            <li>Alaskans with mental illness are struggling</li>
+          </ul>
+          <div class="ex-answer">&rarr; Neither &#10003;</div>
+          <div class="ex-reason">This tweet invokes Care (providing aid) and Authority (praising an agency), but no claims about justice, rights, equality, or exploitation. Fairness/Cheating is not expressed.</div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- Accordion: Quick Reference -->
+    <details>
+      <summary>Quick Reference Table</summary>
+      <div class="details-content">
+        <table class="ref-table">
+          <thead><tr><th style="width:20%;">Label</th><th style="width:35%;">Definition</th><th style="width:45%;">Signal Words &amp; Patterns</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="color:#10b981; font-weight:700;">Fairness (virtue)</td>
+              <td>Justice, equality, rights, proportional treatment, people getting what they deserve, leveling the playing field</td>
+              <td>"equal pay," "justice," "rights," "fair," "deserve," "level playing field," "pay their fair share," "equal access," "accountability," "every citizen," "same rules," invoking what people are owed or entitled to</td>
+            </tr>
+            <tr>
+              <td style="color:#ef4444; font-weight:700;">Cheating (vice)</td>
+              <td>Injustice, exploitation, dishonesty, rigged systems, discrimination, unearned advantage, broken promises</td>
+              <td>"unfair," "rigged," "lied," "discrimination," "pay gap," "loophole," "double standard," "special interests," "stacked against," "exploiting," "broken promise," framing a system or actor as unjust or dishonest</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;">Neither</td>
+              <td>No justice, rights, equality, exploitation, or dishonesty content</td>
+              <td>Factual updates, compassion/suffering without fairness framing, institutional process without rights claims, policy positions stated without moral judgments about justice or proportionality</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div style="background: #f8f9fa; border: 1px solid #e2e5ea; border-radius: 8px; padding: 14px 20px; margin-bottom: 20px; font-size: 0.82em; color: #6c757d; line-height: 1.55;">
+      <strong style="color: #495057;">A note on quality:</strong> We review all annotations for quality and consistency. Annotations that show careful reading and thoughtful use of the decision rules help us maintain high data quality &mdash; and we may adjust qualification for future batches based on these reviews. Thank you for your care with this task.
+    </div>
+
+    <div class="submit-container">
+      <crowd-button form-action="submit" variant="primary">Submit Annotation</crowd-button>
+    </div>
+
+  </div>
+</crowd-form>
+
+<script>
+  // Time tracking: record how long the worker spends on this HIT
+  var startTime = Date.now();
+  document.querySelector('crowd-form').addEventListener('submit', function() {
+    var elapsed = Date.now() - startTime;
+    document.getElementById('timeSpentMs').value = elapsed;
+  });
+
+  // Conditional justification: controlled by ${show_justification} in CSV
+  // Set ~10% of rows to "true" in your input CSV
+  var showJustification = document.getElementById('showJustificationFlag').value.trim().toLowerCase() === 'true';
+
+  if (showJustification) {
+    document.getElementById('justification-panel').style.display = '';
+    document.getElementById('justificationRequired').value = 'true';
+    document.getElementById('confidence-badge').textContent = '3';
+
+    // Block submit if justification is empty when required
+    document.querySelector('crowd-form').addEventListener('submit', function(e) {
+      var justText = document.getElementById('justification-input').value || '';
+      if (justText.trim().length < 10) {
+        e.preventDefault();
+        alert('Please provide a brief justification (at least a short sentence) for this HIT.');
+      }
+    });
+  }
+
+  // Mutual exclusion: if "Neither" is checked, uncheck Fairness/Cheating and vice versa
+  var fairnessBox = document.querySelector('input[name="fairness"]');
+  var cheatingBox = document.querySelector('input[name="cheating"]');
+  var neitherBox = document.querySelector('input[name="neither"]');
+
+  neitherBox.addEventListener('change', function() {
+    if (this.checked) {
+      fairnessBox.checked = false;
+      cheatingBox.checked = false;
+    }
+  });
+
+  fairnessBox.addEventListener('change', function() {
+    if (this.checked) { neitherBox.checked = false; }
+  });
+
+  cheatingBox.addEventListener('change', function() {
+    if (this.checked) { neitherBox.checked = false; }
+  });
+</script>

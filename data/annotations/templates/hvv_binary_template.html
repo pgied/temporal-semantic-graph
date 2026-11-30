@@ -1,0 +1,436 @@
+<script src="https://assets.crowd.aws/crowd-html-elements.js"></script>
+
+<style>
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1a1d23;
+    background-color: #f0f2f5;
+    padding: 20px;
+    line-height: 1.55;
+  }
+  .task-container { max-width: 1050px; margin: 0 auto; }
+
+  /* Header */
+  .task-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .task-header h1 { font-size: 1.4em; font-weight: 700; margin: 0; }
+
+  /* Intro box */
+  .intro-box { background: #eef3ff; border: 1px solid #c7d7f5; border-radius: 8px; padding: 20px 24px; margin-bottom: 25px; }
+  .intro-box h2 { font-size: 1.05em; font-weight: 700; margin: 0 0 10px 0; color: #1e3a5f; }
+  .intro-box p { font-size: 0.88em; color: #334155; margin: 0 0 8px 0; line-height: 1.6; }
+  .intro-box p:last-child { margin-bottom: 0; }
+  .intro-box ul { font-size: 0.88em; color: #334155; margin: 6px 0 10px 0; padding-left: 20px; line-height: 1.6; }
+
+  /* Tweet Card */
+  .tweet-card { background: #fff; border: 1px solid #e2e5ea; border-left: 6px solid #2563eb; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .tweet-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1.5px; color: #8c919a; font-weight: 700; margin-bottom: 12px; }
+  .tweet-text { font-size: 1.3em; line-height: 1.5; color: #000; font-weight: 500; margin-bottom: 18px; }
+  .tweet-date { font-size: 0.8em; color: #6c757d; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; }
+
+  /* Decompositions */
+  .decomp-card { background: #f8fafb; border: 1px solid #d0e3f0; border-left: 6px solid #10b981; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .decomp-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1.5px; color: #6b8e8e; font-weight: 700; margin-bottom: 12px; }
+  .decomp-hint { font-size: 0.78em; color: #6c757d; margin-bottom: 14px; font-style: italic; }
+  .decomp-list { list-style: none; padding: 0; margin: 0; }
+  .decomp-list li { padding: 8px 12px; margin-bottom: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 5px; font-size: 0.95em; line-height: 1.45; }
+  .decomp-list li::before { content: '\2192 '; color: #10b981; font-weight: 700; }
+
+  /* Panel */
+  .panel { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .panel-title { font-size: 1.1em; font-weight: 700; margin: 0 0 6px 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+  .panel-subtitle { font-size: 0.84em; color: #6c757d; margin: 0 0 18px 0; }
+  .step-badge { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #2563eb; color: #fff; font-size: 0.8em; font-weight: 700; margin-right: 8px; vertical-align: baseline; }
+
+  /* Role panel colour accents */
+  .panel-hero    { border-left: 6px solid #16a34a; }
+  .panel-villain { border-left: 6px solid #dc2626; }
+  .panel-victim  { border-left: 6px solid #d97706; }
+
+  /* Binary choice grid */
+  .binary-grid { display: flex; gap: 12px; margin-top: 10px; }
+  .binary-option { display: flex; align-items: center; padding: 14px 28px; background: #fdfdfd; border: 2px solid #dee2e6; border-radius: 8px; cursor: pointer; transition: all 0.15s; font-size: 1em; font-weight: 600; }
+  .binary-option:hover { background: #f1f3f5; border-color: #adb5bd; }
+  .binary-option.selected { border-color: #4caf50; background: #e8f5e9; }
+  .binary-option input[type="radio"] { margin-right: 10px; transform: scale(1.2); cursor: pointer; }
+  .binary-yes { color: #16a34a; }
+  .binary-no  { color: #6c757d; }
+
+  /* Boundary callout */
+  .boundary-box { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
+  .boundary-box .boundary-title { font-weight: 700; color: #92400e; font-size: 0.9em; margin-bottom: 6px; }
+  .boundary-box .boundary-test { font-size: 0.88em; color: #78350f; line-height: 1.55; }
+
+  /* Focus radio grid */
+  .focus-grid { display: flex; gap: 15px; flex-wrap: wrap; }
+  .focus-label { display: flex; align-items: center; font-size: 0.9em; cursor: pointer; background: #fdfdfd; border: 1px solid #dee2e6; padding: 10px 18px; border-radius: 20px; transition: background 0.2s; }
+  .focus-label:hover { background: #f1f3f5; border-color: #adb5bd; }
+  .focus-label input[type="radio"] { margin-right: 8px; }
+
+  /* Confidence */
+  .conf-grid { display: flex; gap: 15px; }
+  .conf-label { display: flex; align-items: center; font-size: 0.9em; cursor: pointer; background: #fdfdfd; border: 1px solid #dee2e6; padding: 8px 16px; border-radius: 20px; }
+  .conf-label:hover { background: #f1f3f5; }
+  .conf-label input[type="radio"] { margin-right: 8px; }
+
+  /* Accordions */
+  details { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  summary { padding: 16px 20px; font-weight: 700; cursor: pointer; font-size: 0.95em; list-style: none; outline: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '\25BC'; float: right; color: #8c919a; font-size: 0.8em; transform: scaleY(0.8); }
+  details[open] summary::after { content: '\25B2'; }
+  .details-content { padding: 0 20px 20px 20px; font-size: 0.85em; color: #333; line-height: 1.6; }
+
+  /* Examples */
+  .example-box { background: #fafbfc; border: 1px solid #e2e5ea; border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+  .example-box .ex-tweet { font-style: italic; margin-bottom: 8px; color: #333; }
+  .example-box .ex-decomps { margin: 8px 0; padding-left: 18px; color: #555; font-size: 0.9em; }
+  .example-box .ex-answer { font-weight: 700; color: #2563eb; margin-top: 8px; font-size: 0.92em; }
+  .example-box .ex-reason { font-size: 0.85em; color: #555; margin-top: 4px; }
+
+  .submit-container { text-align: right; padding: 20px 0; }
+</style>
+
+<crowd-form answer-format="flatten-objects">
+  <div class="task-container">
+
+    <!-- Header -->
+    <div class="task-header">
+      <h1>Narrative Role Detection</h1>
+    </div>
+
+    <!-- Intro -->
+    <div class="intro-box">
+      <h2>What is this task?</h2>
+      <p>You will read a <strong>tweet from a U.S. Senator</strong> along with <strong>decomposed propositions</strong> that capture its explicit and implicit meanings. Your job is to decide whether the tweet casts anyone as a <strong>Hero</strong>, <strong>Villain</strong>, or <strong>Victim</strong>.</p>
+      <p>For each role, you simply answer: <strong>Yes</strong> (someone is cast in this role) or <strong>No</strong> (no one is cast in this role).</p>
+      <p>For each item you will see:</p>
+      <ul>
+        <li><strong>The original tweet</strong> &mdash; the text as posted.</li>
+        <li><strong>Decomposed propositions</strong> &mdash; simple statements breaking down what the tweet says and implies.</li>
+        <li><strong>The date</strong> &mdash; when the tweet was posted.</li>
+      </ul>
+      <p>You will <strong>not</strong> see the senator's name or party. Annotate based on the narrative content only.</p>
+      <p><strong>Key principle:</strong> Look for <strong>action verbs</strong> and <strong>evaluative language</strong>. Who is <em>doing</em> something positive? Who is <em>causing harm or blocking progress</em>? Who is <em>being harmed or threatened</em>? If the tweet is a simple factual statement with no praise, blame, or victimization, answer <strong>No</strong> for all three roles.</p>
+      <p><strong>When in doubt, answer No.</strong> Only answer Yes when the tweet <em>actively frames</em> someone in that role. Mentioning an actor is not the same as casting them in a narrative role.</p>
+    </div>
+
+    <!-- Tweet -->
+    <div class="tweet-card">
+      <div class="tweet-label">Original Tweet</div>
+      <div class="tweet-text">${tweet}</div>
+      <div class="tweet-date">Posted: ${date}</div>
+    </div>
+
+    <!-- Decompositions -->
+    <div class="decomp-card">
+      <div class="decomp-label">Decomposed Propositions</div>
+      <div class="decomp-hint">These capture the explicit and implicit meanings behind the tweet. Use them to help identify whether anyone is being praised, blamed, or framed as suffering.</div>
+      <ul class="decomp-list">
+        ${decomposition}
+      </ul>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 1: HERO (binary) -->
+    <!-- ============================================================ -->
+    <div class="panel panel-hero">
+      <div class="panel-title"><span class="step-badge">1</span> <span style="color:#16a34a;">&#9733;</span> Hero &mdash; Does this tweet cast someone as taking positive action?</div>
+      <div class="panel-subtitle">
+        A hero is someone <strong>actively praised or credited</strong> for fixing, protecting, fighting for, or advocating for something.
+      </div>
+
+      <div class="boundary-box">
+        <div class="boundary-title">Answer YES only if:</div>
+        <div class="boundary-test">
+          The tweet <strong>actively praises or credits</strong> a specific person, group, or institution for taking positive action.<br/><br/>
+          Signals: "fighting for," "introduced a bill," "working to protect," "I applaud X for&hellip;," "I have fought to&hellip;"
+        </div>
+      </div>
+
+      <div class="boundary-box">
+        <div class="boundary-title">Answer NO if:</div>
+        <div class="boundary-test">
+          &bull; The tweet only <strong>calls for action</strong> that hasn't happened yet ("We must pass," "Congress should," "We need to invest") &mdash; requesting action is not praising completed action.<br/>
+          &bull; An institution is <strong>mentioned in passing</strong> ("funds from the Infrastructure Law") without being explicitly praised.<br/>
+          &bull; The tweet is a <strong>factual statement</strong> with no evaluative praise.<br/>
+          &bull; You are <strong>unsure</strong> &mdash; when in doubt, answer No.
+        </div>
+      </div>
+
+      <div class="binary-grid">
+        <label class="binary-option binary-yes" onclick="pickBinary(this)">
+          <input type="radio" name="hero_present" value="Yes" required>
+          Yes &mdash; someone is praised as a hero
+        </label>
+        <label class="binary-option binary-no" onclick="pickBinary(this)">
+          <input type="radio" name="hero_present" value="No" required>
+          No &mdash; no one is cast as a hero
+        </label>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 2: VILLAIN (binary) -->
+    <!-- ============================================================ -->
+    <div class="panel panel-villain">
+      <div class="panel-title"><span class="step-badge">2</span> <span style="color:#dc2626;">&#10006;</span> Villain &mdash; Does this tweet blame someone for causing harm or blocking progress?</div>
+      <div class="panel-subtitle">
+        A villain is a <strong>specific actor, company, or group</strong> that the tweet actively blames for harm, obstruction, or wrongdoing.
+      </div>
+
+      <div class="boundary-box">
+        <div class="boundary-title">Answer YES only if:</div>
+        <div class="boundary-test">
+          The tweet <strong>actively blames a specific actor</strong> (a person, company, party, institution, or group) for causing harm or blocking progress.<br/><br/>
+          Signals: "blocking," "refuses to," "threatening," "rolled back," "weaponizing," "price-gouging," "failed to act&hellip;"
+        </div>
+      </div>
+
+      <div class="boundary-box">
+        <div class="boundary-title">Answer NO if:</div>
+        <div class="boundary-test">
+          &bull; The tweet <strong>describes a bad situation</strong> (poverty, debt, high prices, pollution, inequality) <strong>without pointing a finger at who caused it</strong>. Describing a problem is not blaming someone for it.<br/>
+          &bull; Examples of <strong>No</strong>: "Student loan debt is crushing millions" (who caused it?), "Gas prices are squeezing families" (no one is blamed), "Pay inequality exists" (condition, not blame).<br/>
+          &bull; Examples of <strong>Yes</strong>: "Big banks are trapping students in debt" (banks are blamed), "Big Pharma keeps jacking up prices" (industry is blamed), "Democrats are manufacturing a crisis" (party is blamed).<br/>
+          &bull; You are <strong>unsure</strong> &mdash; when in doubt, answer No.
+        </div>
+      </div>
+
+      <div class="binary-grid">
+        <label class="binary-option binary-yes" onclick="pickBinary(this)">
+          <input type="radio" name="villain_present" value="Yes" required>
+          Yes &mdash; someone is blamed as a villain
+        </label>
+        <label class="binary-option binary-no" onclick="pickBinary(this)">
+          <input type="radio" name="villain_present" value="No" required>
+          No &mdash; no one is blamed
+        </label>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 3: VICTIM (binary) -->
+    <!-- ============================================================ -->
+    <div class="panel panel-victim">
+      <div class="panel-title"><span class="step-badge">3</span> <span style="color:#d97706;">&#9888;</span> Victim &mdash; Does this tweet describe someone as suffering, harmed, or threatened?</div>
+      <div class="panel-subtitle">
+        A victim is someone whose <strong>suffering, harm, or threat</strong> is explicitly described in the tweet.
+      </div>
+
+      <div class="boundary-box">
+        <div class="boundary-title">Answer YES only if:</div>
+        <div class="boundary-test">
+          The tweet <strong>explicitly describes</strong> someone as suffering, being harmed, or being threatened.<br/><br/>
+          Signals: "struggling," "can't afford," "being hurt," "losing their jobs," "at risk," "denied their rights," "being silenced," "crushing burden&hellip;"
+        </div>
+      </div>
+
+      <div class="boundary-box">
+        <div class="boundary-title">Answer NO if:</div>
+        <div class="boundary-test">
+          &bull; People are <strong>mentioned as beneficiaries</strong> of a proposed action ("help ensure every American has a say") but are <strong>not described as suffering</strong>.<br/>
+          &bull; People are mentioned as an <strong>audience or in a neutral factual context</strong> ("employers are hiring in Phoenix").<br/>
+          &bull; The tweet discusses a <strong>topic</strong> that could involve suffering, but <strong>doesn't describe anyone's hardship</strong>.<br/>
+          &bull; Examples of <strong>No</strong>: "Americans deserve better healthcare" (aspiration, not suffering), "Congress should pass the Voter Registration Act to help Americans" (beneficiaries, not victims).<br/>
+          &bull; Examples of <strong>Yes</strong>: "Americans can't afford their medication" (suffering described), "Families are struggling under crushing debt" (hardship described), "Black women earn 63 cents on the dollar" (disadvantage described).<br/>
+          &bull; You are <strong>unsure</strong> &mdash; when in doubt, answer No.
+        </div>
+      </div>
+
+      <div class="binary-grid">
+        <label class="binary-option binary-yes" onclick="pickBinary(this)">
+          <input type="radio" name="victim_present" value="Yes" required>
+          Yes &mdash; someone is described as suffering or harmed
+        </label>
+        <label class="binary-option binary-no" onclick="pickBinary(this)">
+          <input type="radio" name="victim_present" value="No" required>
+          No &mdash; no one is framed as a victim
+        </label>
+      </div>
+    </div>
+
+    <!-- Step 4: Confidence -->
+    <div class="panel">
+      <div class="panel-title"><span class="step-badge">4</span> Confidence (Required)</div>
+      <div class="conf-grid">
+        <label class="conf-label"><input type="radio" name="confidence" value="high" required /> High</label>
+        <label class="conf-label"><input type="radio" name="confidence" value="medium" required /> Medium</label>
+        <label class="conf-label"><input type="radio" name="confidence" value="low" required /> Low</label>
+      </div>
+    </div>
+
+    <!-- Accordion: Decision Rules -->
+    <details>
+      <summary>Decision Rules &amp; Key Distinctions</summary>
+      <div class="details-content">
+        <ol style="margin: 0; padding-left: 20px;">
+          <li><strong>Independent decisions:</strong> Each role is decided independently. A tweet can have any combination of Yes/No across the three roles.</li>
+          <li><strong>Verb-Anchoring:</strong> Identify roles through action verbs and evaluative language. Who is <em>doing</em> something positive? Who is <em>causing harm</em>? Who is <em>suffering</em>?</li>
+          <li><strong>Active framing only:</strong> Only answer Yes when the tweet actively frames someone in that role. Hypothetical actors ("I hope the President will act") and background mentions don't count.</li>
+          <li><strong>Calls to action ≠ Hero:</strong> "We must pass," "Congress should," "We need to invest" are requests for future action. No one has done anything praiseworthy yet. Hero = <strong>No</strong>.</li>
+          <li><strong>Describing a problem ≠ Villain:</strong> "Student debt is crushing," "Gas prices are high," "Pay inequality exists" describe conditions. No one is <em>blamed</em>. Villain = <strong>No</strong>. A villain requires a <em>specific agent</em> being held responsible.</li>
+          <li><strong>Mentioned ≠ Victim:</strong> Being mentioned as a beneficiary ("help Americans," "ensure every citizen has a say") is not being described as suffering. Victim = <strong>No</strong> unless hardship is explicitly stated.</li>
+          <li><strong>Factual statements:</strong> Pure status updates, announcements, and factual reporting with no praise, blame, or described suffering → <strong>No</strong> for all three roles.</li>
+          <li><strong>When in doubt, answer No.</strong> It is better to miss a weak signal than to over-assign a role. No is a valid and common answer.</li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- Accordion: Worked Examples -->
+    <details>
+      <summary>Worked Examples</summary>
+      <div class="details-content">
+
+        <div class="example-box">
+          <div class="ex-tweet">"We've got to make sure everyone has access to affordable health care in rural communities. I have: Fought to expand telehealth services amid COVID-19, Helped increase funding for rural health clinics..."</div>
+          <ul class="ex-decomps">
+            <li>Everyone should have access to affordable healthcare</li>
+            <li>Telehealth services have been expanded</li>
+            <li>Funding for rural health clinics has been increased</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: Yes | Villain: No | Victim: Yes</div>
+          <div class="ex-reason">The author is praised for fighting and helping (Hero = Yes). Rural communities are described as lacking access, implying hardship (Victim = Yes). No one is blamed (Villain = No).</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"The choice to fund the government by Friday is simple. 1) pass a bipartisan bill OR 2) Democrats manufacture a crisis &amp; force a government shutdown."</div>
+          <ul class="ex-decomps">
+            <li>Funding should be achieved through a bipartisan bill</li>
+            <li>Democrats may cause a government shutdown</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: Yes | Villain: Yes | Victim: No</div>
+          <div class="ex-reason">"We" are framed as the reasonable side (Hero = Yes). Democrats are blamed for manufacturing a crisis (Villain = Yes). No one is described as suffering (Victim = No).</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"High gas prices are squeezing Colorado families at the pump."</div>
+          <ul class="ex-decomps">
+            <li>Gas prices in Colorado are high</li>
+            <li>Families are financially impacted</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: No | Victim: Yes</div>
+          <div class="ex-reason">No one is praised (Hero = No). No person, company, or group is blamed for the gas prices &mdash; it's described as a condition (Villain = No). Families are described as being squeezed (Victim = Yes).</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"Big Pharma keeps jacking up prices on life-saving drugs while families struggle to pay for insulin."</div>
+          <ul class="ex-decomps">
+            <li>Drug prices are rising</li>
+            <li>Pharmaceutical companies are increasing prices</li>
+            <li>Families cannot afford insulin</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: Yes | Victim: Yes</div>
+          <div class="ex-reason">No one is praised (Hero = No). "Big Pharma" is explicitly blamed for jacking up prices (Villain = Yes). Families are struggling to pay (Victim = Yes).</div>
+        </div>
+
+        <!-- Tricky None-boundary examples -->
+        <div class="example-box" style="border-left: 3px solid #f59e0b;">
+          <div class="ex-tweet">"More than 2.4 million New Yorkers are struggling under the crushing burden of student loan debt. President Biden can use his existing legal authority to cancel it."</div>
+          <ul class="ex-decomps">
+            <li>Millions of New Yorkers have student loan debt</li>
+            <li>Student debt is a burden</li>
+            <li>Biden has authority to cancel student debt</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: No | Victim: Yes</div>
+          <div class="ex-reason"><strong>Tricky case.</strong> Student debt is described as "crushing" but no specific actor is <em>blamed</em> for causing it (Villain = No). Biden is mentioned as having power to act, but hasn't acted yet and isn't praised (Hero = No). New Yorkers are described as struggling (Victim = Yes).</div>
+        </div>
+
+        <div class="example-box" style="border-left: 3px solid #f59e0b;">
+          <div class="ex-tweet">"Congress should also pass the Automatic Voter Registration Act, which will help ensure every American has a say in the future of our country."</div>
+          <ul class="ex-decomps">
+            <li>The Voter Registration Act should be passed</li>
+            <li>All Americans should have a voice in government</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: No | Victim: No</div>
+          <div class="ex-reason"><strong>Tricky case.</strong> Congress is asked to act but hasn't &mdash; this is a call to action, not praise (Hero = No). No one is blamed (Villain = No). Americans are mentioned as beneficiaries but not described as suffering (Victim = No). All No.</div>
+        </div>
+
+        <div class="example-box" style="border-left: 3px solid #f59e0b;">
+          <div class="ex-tweet">"63 cents on the dollar — that's how much Black women are paid on average compared to white, non-Hispanic men. #BlackWomensEqualPay"</div>
+          <ul class="ex-decomps">
+            <li>Black women earn significantly less than white men</li>
+            <li>Pay inequality exists</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: No | Victim: Yes</div>
+          <div class="ex-reason"><strong>Tricky case.</strong> No one is praised (Hero = No). The tweet describes a pay gap but does not blame a specific actor for causing it (Villain = No). Black women are framed as disadvantaged (Victim = Yes).</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"Arizona is recovering jobs lost during the pandemic -- and there are many job openings across our state. Employers are hiring in the Phoenix area."</div>
+          <ul class="ex-decomps">
+            <li>Arizona is experiencing job recovery</li>
+            <li>Many job openings are available</li>
+            <li>Employers in Phoenix are hiring</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: No | Victim: No</div>
+          <div class="ex-reason">Factual status update. No one is praised, blamed, or described as suffering. All No.</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"I applaud @SAMHSAgov's recent move to provide nearly $7.3M to Alaska to address mental illness &amp; addiction issues. This is significant support for so many Alaskans struggling."</div>
+          <ul class="ex-decomps">
+            <li>SAMHSA is providing $7.3M for mental health treatment</li>
+            <li>SAMHSA's move is commendable</li>
+            <li>Alaskans with mental illness need support</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: Yes | Villain: No | Victim: Yes</div>
+          <div class="ex-reason">SAMHSA is praised with "I applaud" (Hero = Yes). No one is blamed (Villain = No). Alaskans are described as struggling (Victim = Yes).</div>
+        </div>
+
+        <div class="example-box">
+          <div class="ex-tweet">"These social media platform giants, Facebook and Twitter, have been offering one thing to the public: a neutral platform. But instead, they've been delivering a platform that silences conservative voices."</div>
+          <ul class="ex-decomps">
+            <li>Facebook and Twitter claim to be neutral</li>
+            <li>Conservative voices are being silenced</li>
+            <li>Public trust is being compromised</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: Yes | Victim: Yes</div>
+          <div class="ex-reason">No one is praised (Hero = No). Facebook and Twitter are blamed for silencing voices (Villain = Yes). The public and conservative voices are described as harmed (Victim = Yes).</div>
+        </div>
+
+        <div class="example-box" style="border-left: 3px solid #f59e0b;">
+          <div class="ex-tweet">"We need to invest in American manufacturing and do everything we can to incentivize Georgia jobs, electric vehicles, and a clean energy future."</div>
+          <ul class="ex-decomps">
+            <li>American manufacturing should be supported</li>
+            <li>Georgia jobs should be incentivized</li>
+            <li>Clean energy future is desired</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: No | Victim: No</div>
+          <div class="ex-reason"><strong>Tricky case.</strong> "We need to" is a call to action, not praise for completed action (Hero = No). No one is blamed (Villain = No). No one is described as suffering (Victim = No). All No.</div>
+        </div>
+
+        <div class="example-box" style="border-left: 3px solid #f59e0b;">
+          <div class="ex-tweet">"Black and brown communities are disproportionately affected by environmental pollution. We must fight for environmental justice."</div>
+          <ul class="ex-decomps">
+            <li>Black and brown communities face disproportionate pollution</li>
+            <li>Environmental justice is needed</li>
+          </ul>
+          <div class="ex-answer">&rarr; Hero: No | Villain: No | Victim: Yes</div>
+          <div class="ex-reason"><strong>Tricky case.</strong> "We must fight" is a call to action, not completed action (Hero = No). No specific actor is blamed for the pollution (Villain = No). Black and brown communities are described as disproportionately affected (Victim = Yes).</div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- Quality control notice -->
+    <div style="background: #f8f9fa; border: 1px solid #e2e5ea; border-radius: 8px; padding: 14px 20px; margin-bottom: 20px; font-size: 0.82em; color: #6c757d; line-height: 1.55;">
+      <strong style="color: #495057;">A note on quality:</strong> We review all annotations for quality and consistency. Annotations that show careful reading and thoughtful application of the decision rules help us maintain high data quality &mdash; and we may adjust qualification for future batches based on these reviews. Thank you for your care with this task.
+    </div>
+
+    <div class="submit-container">
+      <crowd-button form-action="submit" variant="primary">Submit Annotation</crowd-button>
+    </div>
+
+  </div>
+</crowd-form>
+
+<script>
+  function pickBinary(el) {
+    var name = el.querySelector('input[type="radio"]').name;
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function(r) {
+      r.closest('.binary-option').classList.remove('selected');
+    });
+    el.classList.add('selected');
+    el.querySelector('input[type="radio"]').checked = true;
+  }
+</script>
