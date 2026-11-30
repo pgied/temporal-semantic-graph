@@ -18434,16 +18434,16 @@ id,community_id_x,cap_setting,cap_setting_label,care,harm,fairness,cheating,loya
 1351655917369102339,0,1.0,Macroeconomics,1,0,1,1,0,0,1,0,0,0,,,,,Trump,3199.0,-0.308,MARIA CANTWELL,0
 1351662832404877315,1,8.0,Energy,1,1,0,0,1,0,1,1,1,0,,,,,Trump,1123.0,0.59,STEVE DAINES,1
 1351669664171089922,1,7.0,Environment,0,1,0,0,0,0,1,1,1,0,,Judicial_Institution,,Villain,Trump,,0.284,SHELLEY MOORE CAPITO,1
-1351680846718238722,0,9.0,Immigration,1,1,1,0,0,0,1,0,0,0,President Biden,,Civilians_Identity,Hero,Biden,1124.0,-0.213,MARK R. WARNER,0
-1351689274761031680,1,3.0,Health,1,1,0,0,0,0,0,0,0,0,,,,,Biden,5.0,0.722,RICK SCOTT,1
-1351699715688079361,0,5.0,Labor,1,1,1,0,0,0,1,0,0,0,,,,,Biden,3199.0,-0.356,PATTY MURRAY,0
-1351903276174872584,3,1.0,Macroeconomics,0,0,0,0,0,0,0,0,0,0,President Biden,,,Hero,Biden,,0.632,MARSHA BLACKBURN,3
-1351907691451592710,1,99.0,Other,0,0,0,0,1,0,0,0,1,0,,,,,Biden,3200.0,0.286,MITT ROMNEY,1
-1351912424291622919,0,19.0,Government Operations,0,0,0,0,1,0,1,0,0,0,,,,,Biden,3201.0,-0.221,JEANNE SHAHEEN,0
-1351918240558100489,4,19.0,Government Operations,0,0,1,0,1,0,1,0,1,0,,,,,Biden,3200.0,0.362,CHUCK GRASSLEY,4
-1351933506998464523,3,3.0,Health,1,0,0,0,0,0,1,0,0,0,President Biden,,,Hero,Biden,5.0,0.632,MARSHA BLACKBURN,3
-1351935937710854145,0,19.0,Government Operations,1,0,0,0,1,0,1,0,0,0,,,,,Biden,3201.0,-0.425,SHERROD BROWN,0
-1351936090505154570,0,19.0,Government Operations,0,0,0,0,1,0,1,0,1,0,,,,,Biden,3201.0,-0.225,MAGGIE HASSAN,0
+1351680846718238722,0,9.0,Immigration,1,1,1,0,0,0,1,0,0,0,President Biden,,Civilians_Identity,Hero,Trump,1124.0,-0.213,MARK R. WARNER,0
+1351689274761031680,1,3.0,Health,1,1,0,0,0,0,0,0,0,0,,,,,Trump,5.0,0.722,RICK SCOTT,1
+1351699715688079361,0,5.0,Labor,1,1,1,0,0,0,1,0,0,0,,,,,Trump,3199.0,-0.356,PATTY MURRAY,0
+1351903276174872584,3,1.0,Macroeconomics,0,0,0,0,0,0,0,0,0,0,President Trump,,,Hero,Trump,,0.632,MARSHA BLACKBURN,3
+1351907691451592710,1,99.0,Other,0,0,0,0,1,0,0,0,1,0,,,,,Trump,3200.0,0.286,MITT ROMNEY,1
+1351912424291622919,0,19.0,Government Operations,0,0,0,0,1,0,1,0,0,0,,,,,Trump,3201.0,-0.221,JEANNE SHAHEEN,0
+1351918240558100489,4,19.0,Government Operations,0,0,1,0,1,0,1,0,1,0,,,,,Trump,3200.0,0.362,CHUCK GRASSLEY,4
+1351933506998464523,3,3.0,Health,1,0,0,0,0,0,1,0,0,0,President Trump,,,Hero,Trump,5.0,0.632,MARSHA BLACKBURN,3
+1351935937710854145,0,19.0,Government Operations,1,0,0,0,1,0,1,0,0,0,,,,,Trump,3201.0,-0.425,SHERROD BROWN,0
+1351936090505154570,0,19.0,Government Operations,0,0,0,0,1,0,1,0,1,0,,,,,Trump,3201.0,-0.225,MAGGIE HASSAN,0
 1351947985479938048,3,3.0,Health,0,1,0,0,1,0,0,0,0,0,,,Civilians_General,Victim,Biden,5.0,-0.167,ANGUS S. KING,3
 1351947988432781322,3,19.0,Government Operations,0,1,1,0,1,0,1,0,0,0,,Civilians_General,Civilians_General,Victim,Biden,5.0,-0.167,ANGUS S. KING,3
 1351947996494233606,3,99.0,Other,0,0,0,0,1,0,1,0,0,0,,,,,Biden,5.0,-0.167,ANGUS S. KING,3
@@ -38039,7 +38039,7 @@ id,community_id_x,cap_setting,cap_setting_label,care,harm,fairness,cheating,loya
 982337270928855040,0,6.0,Education,1,0,0,0,0,0,1,0,0,0,Author_Themselves,,,Hero,Trump,890.0,-0.409,TINA SMITH,0
 982342628925730816,2,14.0,Domestic Commerce,1,1,1,0,1,0,1,0,0,0,Author_Themselves,,Civilians_General,Hero,Trump,888.0,-0.122,HEIDI HEITKAMP,2
 982347221457887232,4,9.0,Immigration,1,1,0,0,1,0,1,0,0,0,,,,,Trump,1755.0,0.643,RON JOHNSON,4
-982351544463998976,1,4.0,Agriculture,1,0,0,0,0,0,1,0,0,0,Author Themself,,,Hero,Trump,,0.446,RICHARD C. SHELBY,1
+982351544463998976,1,4.0,Agriculture,1,0,0,0,0,0,1,0,0,0,Author_Themselves,,,Hero,Trump,,0.446,RICHARD C. SHELBY,1
 982356400541192193,0,6.0,Education,1,1,1,1,1,1,0,0,0,1,Civilians_General,Government_Institution,Civilians_General,Victim,Trump,,-0.517,EDWARD J. MARKEY,0
 982376872892878848,2,11.0,Law and Crime,1,1,0,0,0,0,1,0,0,0,Politician_Specific,Private_Sector,Civilians_General,Hero,Trump,257.0,-0.143,CLAIRE MCCASKILL,2
 982378507618615296,0,3.0,Health,1,1,0,0,0,0,1,0,0,0,Author_Themselves,,Civilians_General,Hero,Trump,318.0,-0.278,AMY KLOBUCHAR,0

@@ -1,0 +1,40 @@
+# Agreement on the 250-tweet samples: crowdworkers among themselves, and the LLM against the gold
+# labels of the crowd (the table in README.md, "How the labels were made").
+input_path: data/annotations/agreement
+output_path: data/agreement                 # agreement_table.csv
+mace:                                       # crowd labels -> gold labels (Hovy et al., 2013)
+  max_iter: 50
+  tol: 1.0e-5
+  smoothing: 0.01
+moral:
+  trust_threshold: 0.2       # round 1: drop workers whose MACE competence, averaged over the batch's two labels, is lower
+  min_confidence: medium     # round 2: drop answers below this confidence (low < medium < high)
+character:
+  merge_author_labels: true  # actor rows: Author_Themselves and Author_InGroup count as one label
+  presence_f1: positive      # presence rows: F1 of "Yes" (positive) or averaged over Yes and No (macro)
+  missing_predictions: skip  # actor rows, tweets in which Grok found no character: skip, or count as "None" (none)
+files:                       # relative to input_path
+  setting:
+    human: setting/human/cap_batch_250_raw_annotations.csv
+    llm: setting/gemini/setting_annotations.json
+    llm_name: Gemini
+  character:
+    presence_human: character/human/hvv_binary_batch_250_raw_annotations.csv
+    presence_llm: character/grok/grok_hvv_full_phase1_predictions.csv
+    actor_human: character/human/hvv_phase2_250_raw_annotations.csv
+    actor_llm: character/grok/grok_hvv_full_phase3_predictions.csv
+    llm_name: Grok
+  moral:
+    human:                   # one crowd batch per foundation, with its virtue and vice
+      - file: moral/human/moral_harm_care_250.csv
+        labels: [care, harm]
+      - file: moral/human/moral_fair_cheat_250.csv
+        labels: [fairness, cheating]
+      - file: moral/human/moral_loyalty_betra_250.csv
+        labels: [loyalty, betrayal]
+      - file: moral/human/moral_authoroty_subversion_250.csv
+        labels: [authority, subversion]
+      - file: moral/human/moral_purity_degradation_250.csv
+        labels: [purity, degradation]
+    llm: moral/gemini/moral_annotations_holistic.json
+    llm_name: Gemini

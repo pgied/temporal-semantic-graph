@@ -229,6 +229,8 @@ data/embeddings/*
 !data/embeddings/.gitkeep
 data/mapper/*
 !data/mapper/.gitkeep
+data/agreement/*
+!data/agreement/.gitkeep
 outputs/
 
 .DS_Store

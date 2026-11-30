@@ -3,5 +3,6 @@ defaults:
   - data: senate
   - encoder: decomposition
   - mapper: default
+  - agreement: default
 random_seed: 42
 log_wandb: True

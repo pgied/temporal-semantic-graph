@@ -221,13 +221,13 @@ Moral Foundations Theory (Graham et al., 2013) describes five foundations of mor
 reasoning, each with a virtue and a vice. Each of the ten columns is `1` if the tweet
 appeals to that virtue or vice and `0` otherwise; a tweet can appeal to several.
 
-| Foundation | Virtue      | Vice          | Concern                                                                    |
-| ---------- | ----------- | ------------- | -------------------------------------------------------------------------- |
-| Care       | `care`      | `harm`        | protecting others from suffering, or harming them                          |
-| Fairness   | `fairness`  | `cheating`    | justice and equal treatment, or cheating and exploitation                  |
-| Loyalty    | `loyalty`   | `betrayal`    | standing by one's group or country, or betraying it                        |
-| Authority  | `authority` | `subversion`  | respect for legitimate authority, order and tradition, or undermining them |
-| Purity     | `purity`    | `degradation` | sanctity and the sacred, or degrading and contaminating it                 |
+| Foundation        | Virtue      | Vice          | Concern                                                                    |
+| ----------------- | ----------- | ------------- | -------------------------------------------------------------------------- |
+| Care              | `care`      | `harm`        | protecting others from suffering, or harming them                          |
+| Fairness          | `fairness`  | `cheating`    | justice and equal treatment, or cheating and exploitation                  |
+| Loyalty           | `loyalty`   | `betrayal`    | standing by one's group or country, or betraying it                        |
+| Authority         | `authority` | `subversion`  | respect for legitimate authority, order and tradition, or undermining them |
+| Purity (sanctity) | `purity`    | `degradation` | sanctity and the sacred, or degrading and contaminating it                 |
 
 **Reference:** Graham, J., Haidt, J., Koleva, S., Motyl, M., Iyer, R., Wojcik, S. P., &
 Ditto, P. H. (2013). Moral Foundations Theory: The pragmatic validity of moral pluralism.
@@ -236,14 +236,14 @@ _Advances in Experimental Social Psychology_, 47, 55–130.
 
 ### Other columns
 
-| Column           | Content                                                                                                         |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- |
-| `senator_name`   | name of the senator                                                                                             |
-| `nominate_dim1`  | the senator's DW-NOMINATE score (first dimension): negative is liberal, positive is conservative                |
-| `president`      | the president in office when the tweet was posted: `Trump` or `Biden`                                           |
-| `community_id_x` | community of the senator at resolution 1.2, the same in all five files                                          |
-| `community_id_y` | community of the senator at the resolution in the file name (2 communities at 0.8 up to 6 at 1.2)               |
-| `component_id`   | connected component of the tweet in the paper's Mapper graph (see below); empty if the tweet is in no node      |
+| Column           | Content                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| `senator_name`   | name of the senator                                                                                        |
+| `nominate_dim1`  | the senator's DW-NOMINATE score (first dimension): negative is liberal, positive is conservative           |
+| `president`      | the president in office when the tweet was posted: `Trump`, or `Biden` from noon ET on 20 January 2021     |
+| `community_id_x` | community of the senator at resolution 1.2, the same in all five files                                     |
+| `community_id_y` | community of the senator at the resolution in the file name (2 communities at 0.8 up to 6 at 1.2)          |
+| `component_id`   | connected component of the tweet in the paper's Mapper graph (see below); empty if the tweet is in no node |
 
 `component_id` and the senator communities refer to the Mapper graph of the paper (14,438 nodes,
 9,591 edges and 5,015 connected components). Components are numbered by size, starting with 0 for
@@ -269,61 +269,106 @@ dimension and to measure its quality, we compared the LLMs with crowdworkers on 
 1. **Crowd labels.** We sampled 250 tweets, stratified by party and balanced across the
    predefined topics of the dataset and the three Congresses. Workers on Amazon Mechanical
    Turk from English-speaking countries (US, UK, Canada and Australia), paid at a target rate
-   of 20 USD per hour, labelled every tweet.
-2. **Gold labels.** The crowd labels were aggregated with MACE (Hovy et al., 2013) in two
-   rounds. The first round removed the workers with a trust score below 0.20. The second
-   round left out the labels that workers had marked as low confidence and ran MACE again on
-   the remaining labels of the trusted workers.
+   of 20 USD per hour, labelled them with the templates in
+   [`data/annotations/templates/`](data/annotations/templates/):
+   - **Setting:** three workers per tweet (two for three of the tweets).
+   - **Characters,** in two steps. First, three workers per tweet said whether the tweet has a
+     hero, a villain and a victim. Then the 196 tweets with at least one of these roles by
+     majority vote went to five workers each, who named the actor of every present role and
+     the role in focus.
+   - **Moral foundations:** one batch per foundation, with five labels per tweet from three to
+     five workers, collected in two rounds of three and two labels. If a worker labelled a
+     tweet in both rounds, the later label counts.
+2. **Gold labels.** The crowd labels were aggregated with MACE (Hovy et al., 2013). For the
+   moral foundations, MACE ran in two passes: the first removed the workers whose trust score
+   (MACE competence, averaged over the virtue and the vice) was below 0.20, and the second
+   left out the labels that workers had marked as low confidence and ran MACE again on the
+   remaining labels of the trusted workers.
 3. **LLM labels.** Grok (`grok-4-1-fast-reasoning`) and Gemini
    (`gemini-3.1-flash-lite-preview`) labelled the same tweets. For the setting and the moral
    foundations, the models saw each tweet together with its decompositions and its date. For
    each dimension, the model that agreed more with the gold labels labelled the whole corpus:
    Grok the characters, Gemini the setting and the moral foundations.
 
-| Dimension                           | Human α | MV agreement | LLM F1 | LLM α  |
-| ----------------------------------- | ------- | ------------ | ------ | ------ |
-| Setting (Gemini)                    | 0.580   | 0.786        | 0.688  | 0.741  |
-| Characters, overall (Grok)          | 0.537   | 0.800        | 0.614  | 0.617  |
-| Moral foundations, overall (Gemini) | 0.400   | 0.852        | 0.685  | 0.371  |
-| _Characters (Grok)_                 |         |              |        |        |
-| Hero (presence)                     | 0.621   | 0.905        | 0.862  | 0.736  |
-| Villain (presence)                  | 0.649   | 0.921        | 0.819  | 0.705  |
-| Victim (presence)                   | 0.557   | 0.895        | 0.793  | 0.608  |
-| Hero (actor)                        | 0.468   | 0.760        | 0.493  | 0.533  |
-| Villain (actor)                     | 0.519   | 0.742        | 0.684  | 0.742  |
-| Victim (actor)                      | 0.382   | 0.780        | 0.467  | 0.449  |
-| Focus                               | 0.778   | 0.917        | 0.813  | 0.742  |
-| _Moral foundations (Gemini)_        |         |              |        |        |
-| Care                                | 0.396   | 0.827        | 0.762  | 0.526  |
-| Harm                                | 0.440   | 0.839        | 0.704  | 0.409  |
-| Fairness                            | 0.352   | 0.814        | 0.750  | 0.500  |
-| Cheating                            | 0.540   | 0.879        | 0.806  | 0.612  |
-| Loyalty                             | 0.520   | 0.867        | 0.774  | 0.549  |
-| Betrayal                            | 0.584   | 0.906        | 0.607  | 0.216  |
-| Authority                           | 0.521   | 0.864        | 0.710  | 0.421  |
-| Subversion                          | 0.555   | 0.886        | 0.730  | 0.460  |
-| Purity                              | 0.056   | 0.814        | 0.570  | 0.142  |
-| Degradation                         | 0.038   | 0.826        | 0.438  | -0.122 |
+| Dimension                           | Human α | MV agreement | LLM F1 | LLM α  | Tweets |
+| ----------------------------------- | ------- | ------------ | ------ | ------ | ------ |
+| Setting (Gemini)                    | 0.580   | 0.786        | 0.688  | 0.741  | 250    |
+| Characters, overall (Grok)          | 0.537   | 0.800        | 0.614  | 0.617  |        |
+| Moral foundations, overall (Gemini) | 0.400   | 0.852        | 0.685  | 0.371  |        |
+| _Characters (Grok)_                 |         |              |        |        |        |
+| Hero (presence)                     | 0.621   | 0.905        | 0.862  | 0.736  | 250    |
+| Villain (presence)                  | 0.649   | 0.921        | 0.819  | 0.705  | 250    |
+| Victim (presence)                   | 0.557   | 0.895        | 0.793  | 0.608  | 250    |
+| Hero (actor)                        | 0.468   | 0.760        | 0.493  | 0.533  | 106    |
+| Villain (actor)                     | 0.519   | 0.742        | 0.684  | 0.742  | 79     |
+| Victim (actor)                      | 0.382   | 0.780        | 0.467  | 0.449  | 93     |
+| Focus                               | 0.778   | 0.917        | 0.813  | 0.742  | 175    |
+| _Moral foundations (Gemini)_        |         |              |        |        |        |
+| Care                                | 0.396   | 0.827        | 0.762  | 0.526  | 250    |
+| Harm                                | 0.440   | 0.839        | 0.704  | 0.409  | 250    |
+| Fairness                            | 0.352   | 0.814        | 0.749  | 0.500  | 250    |
+| Cheating                            | 0.540   | 0.879        | 0.806  | 0.612  | 250    |
+| Loyalty                             | 0.520   | 0.867        | 0.774  | 0.549  | 250    |
+| Betrayal                            | 0.584   | 0.906        | 0.607  | 0.216  | 250    |
+| Authority                           | 0.521   | 0.864        | 0.710  | 0.421  | 250    |
+| Subversion                          | 0.555   | 0.886        | 0.729  | 0.460  | 250    |
+| Purity (sanctity)                   | 0.056   | 0.813        | 0.570  | 0.142  | 249    |
+| Degradation                         | 0.038   | 0.826        | 0.438  | -0.122 | 249    |
 
 - **Human α:** Krippendorff's α among the crowdworkers.
 - **MV agreement:** the share of workers who chose the majority label, averaged over the
   tweets.
-- **LLM F1:** macro-averaged F1 of the LLM against the gold labels.
+- **LLM F1:** F1 of the LLM against the gold labels. For the setting, the actors and the
+  focus, the F1 is averaged over the labels of the gold standard (macro F1); for presence, it
+  is the F1 of "Yes" (the role is present); for each virtue and vice, it is averaged over `1`
+  and `0`.
 - **LLM α:** Krippendorff's α between the LLM and the gold labels.
+- **Tweets:** the sample tweets with both a gold label and an LLM label, on which the LLM
+  scores are computed.
 
-Purity and degradation are so rare in the tweets that the crowdworkers hardly agreed on them;
-the paper leaves them out of its analysis, and we recommend using these two columns with
-care. The plot, the fourth element of a narrative in the NPF, is not annotated: we found no
-guidelines on which the crowdworkers agreed well enough.
+The overall rows are the unweighted means of the actor and focus rows (characters) and of the
+ten moral rows (moral foundations). In all actor scores, `Author_Themselves` and
+`Author_InGroup` count as one label. The moral scores use the labels left after the second
+MACE pass.
 
-The files behind the scores are in [`data/annotations/agreement/`](data/annotations/agreement/),
-one folder per dimension:
+The actor rows have fewer than 250 tweets because a role has an actor only in tweets with
+that role: by the majority vote of the first step, 119 tweets have a hero, 83 a villain and
+100 a victim, and all 196 tweets of the second step have a focus. Grok, too, named actors only
+in tweets in which it had found a role; the 21 of the 196 tweets in which Grok found no role
+have no Grok actors and are left out. Purity and degradation have 249 tweets because one tweet
+keeps no label after the second MACE pass: one of its three workers was removed in the first
+pass, and the other two marked low confidence.
 
-| File                                      | Content                                                                                                                                                                                                                    |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `setting/human/cap_batch_250_agg.csv`     | the 250 tweets with the aggregated crowd labels: majority vote (`mv_cap_topic`, and the share of workers who chose it, `mv_cap_topic_agreement`), Dawid–Skene (`ds_cap_topic`) and MACE (`mace_cap_topic`, the gold label) |
-| `setting/gemini/setting_annotations.json` | Gemini's setting for the 500 tweets of `sample.csv`, which include the 250 above, by tweet id: `runs` holds the code of each run, numbered like `cap_setting`                                                              |
-| `setting/gemini/sample.csv`               | the 500 tweets given to Gemini                                                                                                                                                                                             |
+Purity (sanctity) and degradation are so rare in the tweets that the crowdworkers hardly
+agreed on them. The paper leaves them out of its analysis, and we recommend using these two
+columns with care. The plot, the fourth element of a narrative in the NPF, is not annotated:
+we found no guidelines on which the crowdworkers agreed well enough.
+
+To compute the table from the files below, run `uv run python -m src.agreement` (see
+[Usage](#usage)). The files are in [`data/annotations/agreement/`](data/annotations/agreement/),
+one folder per dimension, with the crowd labels in `human/` and the LLM labels in `gemini/` or
+`grok/`. They contain no tweet texts, and the workers are pseudonymised (`W001`, `W002`, …).
+
+| File                                                       | Content                                                                                                                                                                                      |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setting/human/cap_batch_250_raw_annotations.csv`          | the crowd labels, one row per tweet and worker: `cap_topic`, `secondary_topic` and `confidence`                                                                                              |
+| `setting/human/cap_batch_250_agg.csv`                      | the aggregated crowd labels of the 250 tweets                                                                                                                                                |
+| `setting/gemini/setting_annotations.json`                  | Gemini's setting for the 500 tweets of `sample.csv`, which include the 250 above, by tweet id: `runs` holds the code of each run, numbered like `cap_setting`                                |
+| `setting/gemini/sample.csv`                                | the 500 tweets given to Gemini                                                                                                                                                               |
+| `character/human/hvv_binary_batch_250_raw_annotations.csv` | step 1, one row per tweet and worker: `hero_present`, `villain_present` and `victim_present` (`Yes` or `No`) and `confidence`                                                                |
+| `character/human/hvv_binary_batch_250_agg.csv`             | step 1, the aggregated crowd labels of the 250 tweets                                                                                                                                        |
+| `character/human/hvv_phase2_250_raw_annotations.csv`       | step 2, one row per tweet and worker: the roles shown as present (`*_present`), the actor in `hero`, `villain` and `victim` (empty for a role that is not present), `focus` and `confidence` |
+| `character/human/hvv_phase2_250_agg.csv`                   | step 2, the aggregated crowd labels of the 196 tweets                                                                                                                                        |
+| `character/grok/grok_hvv_full_phase1_predictions.csv`      | Grok's presence labels for all 39,284 tweets                                                                                                                                                 |
+| `character/grok/grok_hvv_full_phase3_predictions.csv`      | Grok's actors and focus for the 28,978 tweets in which it found a role (`None` for a role it found absent)                                                                                   |
+| `moral/human/moral_*_250.csv`                              | one file per foundation, one row per label: `round` (1 or 2), `worker`, the virtue and the vice (`1` or `0`), `neither` and `confidence`                                                     |
+| `moral/human/moral_*_250_R2.csv`                           | the aggregated labels after the second MACE pass                                                                                                                                             |
+| `moral/gemini/moral_annotations_holistic.json`             | Gemini's ten moral labels for 501 tweets, which include the 250 above, by tweet id: `runs` holds the labels of each run                                                                      |
+
+The aggregated files have, per tweet and label, the majority vote (`mv_*`, with the share of
+workers who chose it, `*_agreement`, and whether all of them did, `*_unanimous`), Dawid–Skene
+(`ds_*`) and MACE (`mace_*`, the gold label), each with a confidence. `src.agreement`
+recomputes the gold labels from the raw files; they are the same as the `mace_*` columns.
 
 **Reference:** Hovy, D., Berg-Kirkpatrick, T., Vaswani, A., & Hovy, E. (2013). Learning whom to
 trust with MACE. In _Proceedings of the 2013 Conference of the North American Chapter of the
@@ -339,21 +384,31 @@ uv run python -m src.encoder
 uv run python -m src.mapper
 ```
 
-The settings are [Hydra](https://hydra.cc) configs in `conf/` (`data/`, `encoder/`, `mapper/`).
-Any value can be overridden on the command line, for example:
+The agreement table of the annotations (see [How the labels were made](#how-the-labels-were-made))
+comes from a separate command. It needs only the files in `data/annotations/agreement/`, not
+the dataset:
+
+```bash
+uv run python -m src.agreement
+```
+
+The settings are [Hydra](https://hydra.cc) configs in `conf/` (`data/`, `encoder/`, `mapper/`,
+`agreement/`). Any value can be overridden on the command line, for example:
 
 ```bash
 uv run python -m src.mapper mapper.cover.proximity_cubical_cover.n_intervals=400
+uv run python -m src.agreement agreement.character.missing_predictions=none
 ```
 
-In VS Code, the launch configurations _Encode Documents_ and _Map to Graph_ run the two
-stages.
+In VS Code, the launch configurations _Encode Documents_, _Map to Graph_ and _Compute
+Agreement_ run the three commands.
 
-| Output                                                                                                                            | Written by |
-| --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `data/embeddings/decomposition/`: parquet dataset, one folder per `created_at_day`; every tweet with its metadata and `embedding` | `encode`   |
-| `data/mapper/decomposition/mapper_graph.json`: the Mapper graph, nodes and edges only                                             | `map`      |
-| `data/mapper/decomposition/mapper_graph_extended.json`: the same graph with node information                                      | `map`      |
+| Output                                                                                                                                                                   | Written by  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `data/embeddings/decomposition/`: parquet dataset, one folder per `created_at_day`; every tweet with its metadata and `embedding`                                        | `encode`    |
+| `data/mapper/decomposition/mapper_graph.json`: the Mapper graph, nodes and edges only                                                                                    | `map`       |
+| `data/mapper/decomposition/mapper_graph_extended.json`: the same graph with node information                                                                             | `map`       |
+| `data/agreement/agreement_table.csv`: the agreement table, one row per dimension: `human_alpha`, `mv_agreement`, `llm_f1`, `llm_alpha` and the number of tweets, `items` | `agreement` |
 
 ### The Mapper graph
 
@@ -387,30 +442,53 @@ given the paper's embeddings. Because components are numbered by size, a rebuilt
 them differently from `component_id` in the annotations, so match components by their tweets,
 not by their number.
 
+### The agreement table
+
+`conf/agreement/default.yaml` lists the input files and sets how the scores are computed. The
+defaults give the table in [How the labels were made](#how-the-labels-were-made):
+
+| Option                          | Default                                          | Meaning                                                                                                            |
+| ------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `mace`                          | `max_iter: 50`, `tol: 1.0e-5`, `smoothing: 0.01` | iterations, convergence tolerance and smoothing of MACE                                                            |
+| `moral.trust_threshold`         | `0.2`                                            | first MACE pass: remove the workers whose trust score, averaged over the virtue and the vice, is lower             |
+| `moral.min_confidence`          | `medium`                                         | second MACE pass: leave out the labels below this confidence (`low` < `medium` < `high`)                           |
+| `character.merge_author_labels` | `true`                                           | count `Author_Themselves` and `Author_InGroup` as one label in the actor rows                                      |
+| `character.presence_f1`         | `positive`                                       | presence rows: F1 of "Yes" (`positive`) or averaged over "Yes" and "No" (`macro`)                                  |
+| `character.missing_predictions` | `skip`                                           | actor rows, tweets in which Grok found no role: leave them out (`skip`) or count them as the label "None" (`none`) |
+
+The command prints the table and, for each moral batch, the workers removed in the first MACE
+pass.
+
 ## Project structure
 
 ```
 temporal-semantic-graph/
 ├── conf/                       # Hydra configs
-│   ├── conf.yaml               # defaults: which data, encoder and mapper config
+│   ├── conf.yaml               # defaults: which data, encoder, mapper and agreement config
 │   ├── data/senate.yaml        # paths of the downloaded dataset
 │   ├── encoder/decomposition.yaml
-│   └── mapper/default.yaml     # lens, cover, clusterer, node fields
+│   ├── mapper/default.yaml     # lens, cover, clusterer, node fields
+│   └── agreement/default.yaml  # input files and options of the agreement table
 ├── src/
 │   ├── encoder.py              # stage 1 entry point
 │   ├── mapper.py               # stage 2 entry point
+│   ├── agreement.py            # entry point of the agreement table
 │   ├── data/loader.py          # loads the dataset and joins the annotations
 │   ├── encoders/               # decomposition_encoder: tweets -> embeddings
 │   ├── mappers/                # mapper_graph: embeddings -> simple and extended graph JSON
 │   │                           # temporal_mapper: Mapper that keeps the time window of every node
+│   ├── agreements/             # aggregation: majority vote, MACE; metrics: Krippendorff's α, F1
+│   │                           # agreement_table: crowd and LLM labels -> agreement table
 │   └── utils/
 ├── data/
 │   ├── raw/                    # put the downloaded dataset files here (git-ignored)
 │   ├── annotations/
 │   │   ├── final/              # our annotations: setting, characters, moral foundations
-│   │   └── agreement/          # crowd and LLM labels of the 250-tweet sample, per dimension
+│   │   ├── agreement/          # crowd and LLM labels of the 250-tweet sample, per dimension
+│   │   └── templates/          # the Mechanical Turk templates the crowdworkers used
 │   ├── embeddings/             # stage 1 output (git-ignored)
-│   └── mapper/                 # stage 2 output (git-ignored)
+│   ├── mapper/                 # stage 2 output (git-ignored)
+│   └── agreement/              # agreement table (git-ignored)
 ├── pyproject.toml
 └── uv.lock
 ```
