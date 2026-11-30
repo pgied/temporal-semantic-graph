@@ -1,1 +1,1 @@
-"""Temporal semantic graph: encode documents, map them to a graph, visualize it."""
+"""Temporal semantic graph: encode documents and map them to a graph over time."""

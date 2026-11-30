@@ -1,27 +1,66 @@
-# temporal-semantic-graph
+# The Temporal-Semantic Graph: Topological Modeling of Narrative Evolution in Political Discourse
 
-Code accompanying the paper **_<Paper title>_** (<authors>, <venue> <year>). <!-- TODO: fill in -->
+Code accompanying the paper by Patrick Giedemann¹, Pius von Däniken¹, Raquel Rodríguez-García²,
+Mark Cieliebak¹, Gerold Schneider³, and Jan Milan Deriu¹. <!-- TODO: venue and year -->
+
+¹ Centre for Artificial Intelligence, ZHAW School of Engineering, Winterthur, Switzerland\
+² NLP & IR Group, Universidad Nacional de Educación a Distancia (UNED), Madrid, Spain\
+³ Department of Computational Linguistics, University of Zurich, Switzerland
 
 The pipeline turns a collection of time-stamped documents into a graph that shows how
-topics develop over time. It has three stages, each a separate command:
+topics develop over time. We apply it to 39,284 tweets by US senators from June 2017 to
+January 2023 (115th–117th Congress), which we also annotated (see [Annotations](#annotations)).
+
+The tweets were released with _Natural Language Decompositions of Implicit Content Enable
+Better Text Representations_ (Hoyle et al., 2023), whose authors also used GPT-3.5 to
+generate **decompositions** of every tweet: short statements that spell out what it says
+and implies. For example, the tweet
+
+> While severe weather remains a threat over the next couple of days, it's imperative that you're prepared.
+
+is decomposed into "Severe weather is predicted in the coming days", "Preparing for severe
+weather is necessary", "Being prepared can reduce damage caused by severe weather" and two
+more statements. Tweets and decompositions are not part of this repository; download them
+from the authors' repository as described in [Dataset](#dataset).
+
+With the data in place, the pipeline has two stages, each a separate command:
 
 ```
 tweets + decompositions ──encode──▶ embeddings ──map──▶ temporal Mapper graph
 ```
 
 1. **encode**: embed the decompositions of every tweet with a sentence-transformers model.
+   Embedding the decompositions instead of the raw tweets captures what a tweet implies,
+   not only its wording.
 2. **map**: build the graph with Mapper, using time as the lens. The time axis is covered
    with overlapping windows and the tweets in each window are clustered (HDBSCAN on the
    embeddings). Each cluster becomes a node, and clusters that share tweets are connected.
    The graph is written twice: nodes and edges only, and extended with the time window,
    tweets and topics of every node.
 
+## Demo
+
+The graph can be explored in an interactive web app, without installing anything:
+**[open the demo](DEMO_URL)**. <!-- TODO: replace DEMO_URL with the link to the demo -->
+The app shows the graph built with this code from the senator tweets, together with our
+annotations.
+
+- **Timeline:** every connected component of the graph, which the app calls a topic, is a
+  band from where it arises to where it ends. Play the timeline forward, or search the
+  topics by keyword.
+- **Colors:** nodes are colored by the party balance of their tweets, or by the share of
+  tweets with an annotation you choose: a setting, a character, a moral foundation, a
+  senator or a senator community.
+- **Side panel:** click a topic or a node to see its activity over time, party split,
+  senator communities, annotations, senators and tweets.
+- **Links:** the address holds the current view and selection, so any view can be shared.
+
 ## Setup
 
 Requires Python ≥ 3.10 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone <this-repository>
+git clone https://github.com/pgied/temporal-semantic-graph.git
 cd temporal-semantic-graph
 uv sync                      # creates .venv and installs the locked dependencies
 ```
@@ -32,25 +71,12 @@ from the Hugging Face Hub. A GPU is recommended for this stage.
 
 ## Dataset
 
-The tweets and their decompositions come from Hoyle et al. (2023), _Natural Language
-Decompositions of Implicit Content Enable Better Text Representations_ (EMNLP 2023).
-Get them from <https://github.com/ahoho/inferential-decompositions/tree/main/data>:
+You need two files from <https://github.com/ahoho/inferential-decompositions/tree/main/data>:
 
-| File | Content |
-| --- | --- |
+| File                                  | Content                                                                                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `sampled_tweets_senate_115-117.jsonl` | Tweets by US senators (115th–117th Congress), one JSON object per line: `id`, `datetime`, `tweet`, `party`, `bioguide`, `account_type`, `topic_idx`, … |
-| `gpt3.5_tweets_to_gen_all.jsonl` | Line _i_ holds the GPT-3.5 "inferential decompositions" of the tweet on line _i_ of the file above (a JSON list of short statements). |
-
-```bibtex
-@inproceedings{hoyle-etal-2023-natural,
-  title     = {Natural Language Decompositions of Implicit Content Enable Better Text Representations},
-  author    = {Hoyle, Alexander and Sarkar, Rupak and Goel, Pranav and Resnik, Philip},
-  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
-  year      = {2023},
-  pages     = {13188--13214},
-  doi       = {10.18653/v1/2023.emnlp-main.815},
-}
-```
+| `gpt3.5_tweets_to_gen_all.jsonl`      | Line _i_ holds the GPT-3.5 "inferential decompositions" of the tweet on line _i_ of the file above (a JSON list of short statements).                  |
 
 ### 1. Download the files into `data/raw/`
 
@@ -83,16 +109,16 @@ decompositions_path: data/raw/gpt3.5_tweets_to_gen_all.jsonl
 
 ## Annotations
 
-Our annotations extend the senator dataset of Hoyle et al. (2023). Every one of the 39,284
-tweets is labelled with its **setting** (policy domain), its **characters** (hero, villain,
-victim) and the **moral foundations** it appeals to (Moral Foundations Theory, MFT).
-The annotations are part of this repository, in [`data/annotations/`](data/annotations/):
+Every one of the 39,284 tweets is labelled with its **setting** (policy domain), its
+**characters** (hero, villain, victim) and the **moral foundations** it appeals to (Moral
+Foundations Theory, MFT). The annotations are part of this repository, in
+[`data/annotations/`](data/annotations/):
 
-| File | Content |
-| --- | --- |
+| File                                                                      | Content                                                                                                                                                                   |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `df_annotations_resolution_0.8.csv` … `df_annotations_resolution_1.2.csv` | One row per tweet: the tweet `id` and the labels below. The five files differ only in `community_id_y`, the senator communities at resolution 0.8, 0.9, 1.0, 1.1 and 1.2. |
 
-The files are joined with the Hoyle data by `id`. `load_annotations_df` returns the full
+The files are joined with the downloaded dataset by `id`. `load_annotations_df` returns the full
 table (tweet, metadata, decompositions, `created_at_day` and all labels), in the order of the
 annotation file:
 
@@ -109,84 +135,122 @@ df = load_annotations_df(
 ### Setting
 
 `cap_setting` (code) and `cap_setting_label` (name): the policy domain of the tweet, one of
-the major topics of the Comparative Agendas Project (CAP). Every tweet has exactly one.
+the major topics of the Comparative Agendas Project (CAP) as defined in the
+[CAP master codebook](https://www.comparativeagendas.net/pages/master-codebook) (Bevan, 2019).
+The names are those of the codebook, but `cap_setting` numbers the topics without gaps, so
+from Law and Crime on it differs from the codebook's codes (column _CAP_). Every tweet has
+exactly one setting; the 1,221 tweets without a CAP topic have `99` (Other).
 
-| Code | Setting | Code | Setting |
-| --- | --- | --- | --- |
-| 1 | Macroeconomics | 12 | Social Welfare |
-| 2 | Civil Rights | 13 | Housing |
-| 3 | Health | 14 | Domestic Commerce |
-| 4 | Agriculture | 15 | Defense |
-| 5 | Labor | 16 | Technology |
-| 6 | Education | 17 | Foreign Trade |
-| 7 | Environment | 18 | International Affairs |
-| 8 | Energy | 19 | Government Operations |
-| 9 | Immigration | 20 | Public Lands |
-| 10 | Transportation | 21 | Culture |
-| 11 | Law and Crime | 99 | Other |
+| Code | Setting               | CAP |
+| ---- | --------------------- | --- |
+| 1    | Macroeconomics        | 1   |
+| 2    | Civil Rights          | 2   |
+| 3    | Health                | 3   |
+| 4    | Agriculture           | 4   |
+| 5    | Labor                 | 5   |
+| 6    | Education             | 6   |
+| 7    | Environment           | 7   |
+| 8    | Energy                | 8   |
+| 9    | Immigration           | 9   |
+| 10   | Transportation        | 10  |
+| 11   | Law and Crime         | 12  |
+| 12   | Social Welfare        | 13  |
+| 13   | Housing               | 14  |
+| 14   | Domestic Commerce     | 15  |
+| 15   | Defense               | 16  |
+| 16   | Technology            | 17  |
+| 17   | Foreign Trade         | 18  |
+| 18   | International Affairs | 19  |
+| 19   | Government Operations | 20  |
+| 20   | Public Lands          | 21  |
+| 21   | Culture               | 23  |
+| 99   | Other                 | -   |
+
+**Reference:** Bevan, S. (2019). Gone fishing: The creation of the Comparative Agendas Project
+master codebook. In F. R. Baumgartner, C. Breunig & E. Grossman (Eds.), _Comparative Policy
+Agendas: Theory, Tools, Data_ (pp. 17–34). Oxford University Press.
+<https://doi.org/10.1093/oso/9780198835332.003.0002>
 
 ### Characters
 
-The actors the tweet casts in the three narrative roles. A column is empty if the tweet has
-no character in that role.
+The actors the tweet casts in the three character roles of the Narrative Policy Framework
+(NPF; Jones & McBeth, 2010; Shanahan et al., 2018). A column is empty if the tweet has no
+character in that role.
 
-| Column | Role |
-| --- | --- |
-| `hero` | who acts to solve the problem or is praised |
-| `villain` | who causes the problem or is blamed |
-| `victim` | who suffers from the problem |
-| `focus` | the role the tweet centres on: `Hero`, `Villain` or `Victim`. Always one of the filled roles; empty if the tweet has no characters. |
+| Column    | Role                                                                                                                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `hero`    | who acts to solve the problem or is praised                                                                                         |
+| `villain` | who causes the problem or is blamed                                                                                                 |
+| `victim`  | who suffers from the problem                                                                                                        |
+| `focus`   | the role the tweet centres on: `Hero`, `Villain` or `Victim`. Always one of the filled roles; empty if the tweet has no characters. |
 
 `hero`, `villain` and `victim` take one of these categories:
 
-| Category | Actor |
-| --- | --- |
-| `Author_Themselves` | the senator who posted the tweet |
-| `Author_InGroup` | a group the author belongs to or speaks for ("we": their state, the US and its allies, …) |
-| `Civilians_General` | the public, citizens in general |
-| `Civilians_Identity` | people defined by a shared identity or situation (e.g. minority voters, asylum seekers) |
-| `Congress` | Congress |
-| `Government_Institution` | government agencies and departments (e.g. EPA, VA, FCC) |
-| `Judicial_Institution` | courts |
-| `Law_Enforcement` | police and other law enforcement |
-| `Military` | the armed forces |
-| `President Trump`, `President Biden` | the president |
-| `Republican_General`, `Democrat_General` | the party or its members as a group |
-| `Republican_Specific`, `Democrat_Specific` | a named Republican or Democrat |
-| `Politician_Specific` | a named politician or public figure |
-| `Private_Sector` | companies and industries |
-| `NGO_Activist` | NGOs, activists and advocacy groups |
-| `Media_General`, `Media_Specific` | the media in general, or a named outlet or journalist |
-| `Foreign_State` | a foreign country or government |
-| `Foreign_Organization` | an international organisation (e.g. UN, EU, NATO) |
-| `NonState_Violent` | criminals and violent non-state actors (e.g. traffickers, cybercriminals) |
-| `Abstract_Entity` | something that is not a person or group (e.g. a law, a trade agreement, a lake) |
+| Category                 | Actor                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `Author_Themselves`      | the senator who posted the tweet                                                          |
+| `Author_InGroup`         | a group the author belongs to or speaks for ("we": their state, the US and its allies, …) |
+| `Civilians_General`      | the public, citizens in general                                                           |
+| `Civilians_Identity`     | people defined by a shared identity or situation (e.g. minority voters, asylum seekers)   |
+| `Congress`               | Congress                                                                                  |
+| `Government_Institution` | government agencies and departments (e.g. EPA, VA, FCC)                                   |
+| `Judicial_Institution`   | courts                                                                                    |
+| `Law_Enforcement`        | police and other law enforcement                                                          |
+| `Military`               | the armed forces                                                                          |
+| `President Trump`        | Donald Trump, in tweets from his presidency                                               |
+| `President Biden`        | Joe Biden, in tweets from his presidency                                                  |
+| `Republican_General`     | the Republican Party or Republicans as a group                                            |
+| `Democrat_General`       | the Democratic Party or Democrats as a group                                              |
+| `Republican_Specific`    | a named Republican                                                                        |
+| `Democrat_Specific`      | a named Democrat                                                                          |
+| `Politician_Specific`    | a named politician or public figure                                                       |
+| `Private_Sector`         | companies and industries                                                                  |
+| `NGO_Activist`           | NGOs, activists and advocacy groups                                                       |
+| `Media_General`          | the media in general                                                                      |
+| `Media_Specific`         | a named media outlet or journalist                                                        |
+| `Foreign_State`          | a foreign country or government                                                           |
+| `Foreign_Organization`   | an international organisation (e.g. UN, EU, NATO)                                         |
+| `NonState_Violent`       | criminals and violent non-state actors (e.g. traffickers, cybercriminals)                 |
+| `Abstract_Entity`        | something that is not a person or group (e.g. a law, a trade agreement, a lake)           |
+
+**References:**
+
+- Jones, M. D., & McBeth, M. K. (2010). A Narrative Policy Framework: Clear enough to be
+  wrong? _Policy Studies Journal_, 38(2), 329–353.
+  <https://doi.org/10.1111/j.1541-0072.2010.00364.x>
+- Shanahan, E. A., Jones, M. D., & McBeth, M. K. (2018). How to conduct a Narrative Policy
+  Framework study. _The Social Science Journal_, 55(3), 332–345.
+  <https://doi.org/10.1016/j.soscij.2017.12.002>
 
 ### Moral foundations (MFT)
 
-Moral Foundations Theory (Graham et al., 2013, _Advances in Experimental Social Psychology_ 47)
-describes five foundations of moral reasoning, each with a virtue and a vice. Each of the ten
-columns is `1` if the tweet appeals to that virtue or vice and `0` otherwise; a tweet can
-appeal to several.
+Moral Foundations Theory (Graham et al., 2013) describes five foundations of moral
+reasoning, each with a virtue and a vice. Each of the ten columns is `1` if the tweet
+appeals to that virtue or vice and `0` otherwise; a tweet can appeal to several.
 
-| Foundation | Virtue | Vice | Concern |
-| --- | --- | --- | --- |
-| Care | `care` | `harm` | protecting others from suffering, or harming them |
-| Fairness | `fairness` | `cheating` | justice and equal treatment, or cheating and exploitation |
-| Loyalty | `loyalty` | `betrayal` | standing by one's group or country, or betraying it |
-| Authority | `authority` | `subversion` | respect for legitimate authority, order and tradition, or undermining them |
-| Purity | `purity` | `degradation` | sanctity and the sacred, or degrading and contaminating it |
+| Foundation | Virtue      | Vice          | Concern                                                                    |
+| ---------- | ----------- | ------------- | -------------------------------------------------------------------------- |
+| Care       | `care`      | `harm`        | protecting others from suffering, or harming them                          |
+| Fairness   | `fairness`  | `cheating`    | justice and equal treatment, or cheating and exploitation                  |
+| Loyalty    | `loyalty`   | `betrayal`    | standing by one's group or country, or betraying it                        |
+| Authority  | `authority` | `subversion`  | respect for legitimate authority, order and tradition, or undermining them |
+| Purity     | `purity`    | `degradation` | sanctity and the sacred, or degrading and contaminating it                 |
+
+**Reference:** Graham, J., Haidt, J., Koleva, S., Motyl, M., Iyer, R., Wojcik, S. P., &
+Ditto, P. H. (2013). Moral Foundations Theory: The pragmatic validity of moral pluralism.
+_Advances in Experimental Social Psychology_, 47, 55–130.
+<https://doi.org/10.1016/B978-0-12-407236-7.00002-4>
 
 ### Other columns
 
-| Column | Content |
-| --- | --- |
-| `senator_name` | name of the senator |
-| `nominate_dim1` | the senator's DW-NOMINATE score (first dimension): negative is liberal, positive is conservative |
-| `president` | the president in office when the tweet was posted: `Trump` or `Biden` |
+| Column           | Content                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| `senator_name`   | name of the senator                                                                                             |
+| `nominate_dim1`  | the senator's DW-NOMINATE score (first dimension): negative is liberal, positive is conservative                |
+| `president`      | the president in office when the tweet was posted: `Trump` or `Biden`                                           |
 | `community_id_x` | community of the senator, the same in all five files (6 communities) <!-- TODO: which network and algorithm --> |
-| `community_id_y` | community of the senator at the resolution in the file name (2 communities at 0.8 up to 6 at 1.2) |
-| `component_id` | connected component of the tweet in the Mapper graph; empty if the tweet is in no node |
+| `community_id_y` | community of the senator at the resolution in the file name (2 communities at 0.8 up to 6 at 1.2)               |
+| `component_id`   | connected component of the tweet in the Mapper graph; empty if the tweet is in no node                          |
 
 ## Usage
 
@@ -195,24 +259,23 @@ Run the stages in order. Each stage reads the output of the previous one.
 ```bash
 uv run python -m src.encoder
 uv run python -m src.mapper
-uv run python -m src.visualize
 ```
 
-The settings are [Hydra](https://hydra.cc) configs in `conf/` (`data/`, `encoder/`, `mapper/`,
-`visualize/`). Any value can be overridden on the command line, for example:
+The settings are [Hydra](https://hydra.cc) configs in `conf/` (`data/`, `encoder/`, `mapper/`).
+Any value can be overridden on the command line, for example:
 
 ```bash
 uv run python -m src.mapper mapper.cover.proximity_cubical_cover.n_intervals=400
 ```
 
-In VS Code, the launch configurations _Encode Documents_, _Map to Graph_ and _Visualize Graph_
-run the three stages.
+In VS Code, the launch configurations _Encode Documents_ and _Map to Graph_ run the two
+stages.
 
-| Output | Written by |
-| --- | --- |
-| `data/embeddings/decomposition/`: parquet dataset, one folder per `created_at_day`; every tweet with its metadata and `embedding` | `encode` |
-| `data/mapper/decomposition/mapper_graph.json`: the Mapper graph, nodes and edges only | `map` |
-| `data/mapper/decomposition/mapper_graph_extended.json`: the same graph with node information | `map` |
+| Output                                                                                                                            | Written by |
+| --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `data/embeddings/decomposition/`: parquet dataset, one folder per `created_at_day`; every tweet with its metadata and `embedding` | `encode`   |
+| `data/mapper/decomposition/mapper_graph.json`: the Mapper graph, nodes and edges only                                             | `map`      |
+| `data/mapper/decomposition/mapper_graph_extended.json`: the same graph with node information                                      | `map`      |
 
 ### The Mapper graph
 
@@ -228,27 +291,25 @@ In `mapper_graph.json`, every node is just the list of its tweet ids, sorted by 
 
 In `mapper_graph_extended.json`, every node has (times in ISO 8601, UTC):
 
-| Field | Content |
-| --- | --- |
-| `ids` | the tweet ids, as in `mapper_graph.json` |
-| `time_span` | start and end of the time window the node was clustered in |
-| `items` | per tweet the fields set in `node_items` of `conf/mapper/default.yaml` (by default `id`, `datetime`, `decomposition`, `message`, `user_id`, `account_type`, `party`, `topic_idx`) |
-| `topics` | per `topic_idx`: `count` in the node, `total_in_time_range` (tweets in the node's time window) and `overall` (all tweets) |
+| Field       | Content                                                                                                                                                                           |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ids`       | the tweet ids, as in `mapper_graph.json`                                                                                                                                          |
+| `time_span` | start and end of the time window the node was clustered in                                                                                                                        |
+| `items`     | per tweet the fields set in `node_items` of `conf/mapper/default.yaml` (by default `id`, `datetime`, `decomposition`, `message`, `user_id`, `account_type`, `party`, `topic_idx`) |
+| `topics`    | per `topic_idx`: `count` in the node, `total_in_time_range` (tweets in the node's time window) and `overall` (all tweets)                                                         |
 
 ## Project structure
 
 ```
 temporal-semantic-graph/
 ├── conf/                       # Hydra configs
-│   ├── conf.yaml               # defaults: which data, encoder, mapper and visualize config
+│   ├── conf.yaml               # defaults: which data, encoder and mapper config
 │   ├── data/senate.yaml        # paths of the downloaded dataset
 │   ├── encoder/decomposition.yaml
-│   ├── mapper/default.yaml     # lens, cover, clusterer, node fields
-│   └── visualize/default.yaml
+│   └── mapper/default.yaml     # lens, cover, clusterer, node fields
 ├── src/
 │   ├── encoder.py              # stage 1 entry point
 │   ├── mapper.py               # stage 2 entry point
-│   ├── visualize.py            # stage 3 entry point
 │   ├── data/loader.py          # loads the dataset and joins the annotations
 │   ├── encoders/               # decomposition_encoder: tweets -> embeddings
 │   ├── mappers/                # mapper_graph: embeddings -> simple and extended graph JSON
@@ -269,13 +330,26 @@ If you use this code or the annotations, please cite our paper:
 
 ```bibtex
 @inproceedings{TODO,
-  title  = {<Paper title>},
-  author = {<Authors>},
-  year   = {<Year>},
+  title     = {The Temporal-Semantic Graph: Topological Modeling of Narrative Evolution in Political Discourse},
+  author    = {Giedemann, Patrick and von D{\"a}niken, Pius and Rodr{\'\i}guez-Garc{\'\i}a, Raquel and
+               Cieliebak, Mark and Schneider, Gerold and Deriu, Jan Milan},
+  booktitle = {<Venue>},
+  year      = {<Year>},
 }
 ```
 
-If you use the tweets or decompositions, please also cite Hoyle et al. (2023), see [Dataset](#dataset).
+If you use the tweets or decompositions, please also cite the paper they come from:
+
+```bibtex
+@inproceedings{hoyle-etal-2023-natural,
+  title     = {Natural Language Decompositions of Implicit Content Enable Better Text Representations},
+  author    = {Hoyle, Alexander and Sarkar, Rupak and Goel, Pranav and Resnik, Philip},
+  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2023},
+  pages     = {13188--13214},
+  doi       = {10.18653/v1/2023.emnlp-main.815},
+}
+```
 
 ## License
 

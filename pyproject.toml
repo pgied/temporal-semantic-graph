@@ -1,7 +1,7 @@
 [project]
 name = "temporal-semantic-graph"
 version = "0.1.0"
-description = "Temporal semantic graphs: encode documents, map them to a graph over time (Mapper), visualize it."
+description = "Temporal semantic graphs: encode documents and map them to a graph over time (Mapper)."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
