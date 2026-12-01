@@ -14,6 +14,9 @@ from src.utils.paths import resolve_path
 
 def encode_documents(full_cfg: DictConfig):
     device = device_manager.get_device()
+    if device == "mps":
+        # The model's token compressor uses adaptive_avg_pool1d with lengths MPS does not support.
+        device_manager.patch_adaptive_avg_pool1d_for_mps()
 
     model_id = OmegaConf.select(full_cfg.encoder, "model_id")
     batch_size = OmegaConf.select(full_cfg.encoder, "batch_size")

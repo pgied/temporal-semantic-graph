@@ -1,6 +1,7 @@
 from collections import Counter
 import json
 from pathlib import Path
+import warnings
 
 import numpy as np
 from omegaconf import DictConfig, OmegaConf
@@ -24,8 +25,15 @@ def create_mapper_graph(full_cfg: DictConfig):
     X, df = mapper_utils.load_embeddings(resolve_path(mapper_cfg.input_path), columns)
     lens = mapper_utils.get_time_lens(df[created_at_column])
 
-    graph = temporal_mapper(X, lens.values, mapper_utils.get_clusterer(mapper_cfg),
-                            **mapper_utils.get_cover_params(mapper_cfg))
+    if not np.isfinite(X).all():
+        raise ValueError(f"{(~np.isfinite(X)).any(axis=1).sum()} embeddings contain NaN or inf")
+    with warnings.catch_warnings():
+        # NumPy's Accelerate BLAS on Apple Silicon raises "divide by zero / overflow / invalid value
+        # encountered in matmul" for any matmul, even on finite inputs, with correct results. The
+        # cosine distances of HDBSCAN trigger it in every window. Real NaN/inf is caught above.
+        warnings.filterwarnings("ignore", message=r".* encountered in matmul", category=RuntimeWarning)
+        graph = temporal_mapper(X, lens.values, mapper_utils.get_clusterer(mapper_cfg),
+                                **mapper_utils.get_cover_params(mapper_cfg))
 
     # The tweets of every node in time order (ties by id), the same in both files.
     ids = df[id_column].astype(str).to_numpy()
