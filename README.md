@@ -1,7 +1,9 @@
 # The Temporal-Semantic Graph: Topological Modeling of Narrative Evolution in Political Discourse
 
 Code accompanying the paper by Patrick Giedemann¹, Pius von Däniken¹, Raquel Rodríguez-García²,
-Mark Cieliebak¹, Gerold Schneider³, and Jan Milan Deriu¹. <!-- TODO: venue and year -->
+Mark Cieliebak¹, Gerold Schneider³, and Jan Milan Deriu¹, accepted to _Transactions of the
+Association for Computational Linguistics_ (TACL). The preprint is on
+[arXiv](https://arxiv.org/abs/2612.01877).
 
 ¹ Centre for Artificial Intelligence, ZHAW School of Engineering, Winterthur, Switzerland\
 ² NLP & IR Group, Universidad Nacional de Educación a Distancia (UNED), Madrid, Spain\
@@ -512,7 +514,9 @@ annotations.
 
 ## Citation
 
-If you use this code or the annotations, please cite our paper:
+If you use this code or the annotations, please cite our paper. It has been accepted to TACL;
+until it is published there, please cite the arXiv preprint:
+<!-- TODO: replace with the TACL reference once the paper is published -->
 
 ```bibtex
 @misc{giedemann2026temporalsemanticgraphtopologicalmodeling,
