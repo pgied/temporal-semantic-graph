@@ -515,12 +515,14 @@ annotations.
 If you use this code or the annotations, please cite our paper:
 
 ```bibtex
-@inproceedings{TODO,
-  title     = {The Temporal-Semantic Graph: Topological Modeling of Narrative Evolution in Political Discourse},
-  author    = {Giedemann, Patrick and von D{\"a}niken, Pius and Rodr{\'\i}guez-Garc{\'\i}a, Raquel and
-               Cieliebak, Mark and Schneider, Gerold and Deriu, Jan Milan},
-  booktitle = {<Venue>},
-  year      = {<Year>},
+@misc{giedemann2026temporalsemanticgraphtopologicalmodeling,
+      title={The Temporal-Semantic Graph: Topological Modeling of Narrative Evolution in Political Discourse}, 
+      author={Patrick Giedemann and Pius von Däniken and Raquel Rodríguez-García and Mark Cieliebak and Gerold Schneider and Jan Milan Deriu},
+      year={2026},
+      eprint={2612.01877},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2612.01877}, 
 }
 ```
 
