@@ -9,8 +9,9 @@ Association for Computational Linguistics_ (TACL). The preprint is on
 ² NLP & IR Group, Universidad Nacional de Educación a Distancia (UNED), Madrid, Spain\
 ³ Department of Computational Linguistics, University of Zurich, Switzerland
 
-Explore the graph and our annotations in the **[interactive demo](TODO)**, described under
-[Demo](#demo). <!-- TODO: link to the demo -->
+Explore the graph and our annotations in the
+**[interactive demo](https://pgied.github.io/temporal-semantic-graph-explorer/)**, described
+under [Demo](#demo).
 
 The pipeline turns a collection of time-stamped documents into a graph that shows how
 topics develop over time. We apply it to 39,284 tweets by US senators from June 2017 to
@@ -498,7 +499,7 @@ temporal-semantic-graph/
 ## Demo
 
 The graph can be explored in an interactive web app:
-**[open the demo](TODO)**. <!-- TODO: link to the demo -->
+**[open the demo](https://pgied.github.io/temporal-semantic-graph-explorer/)**.
 The app shows the graph built with this code from the senator tweets, together with our
 annotations.
 
